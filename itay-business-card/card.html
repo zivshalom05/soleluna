@@ -1,52 +1,51 @@
 <!doctype html>
-<html lang="he" dir="rtl">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <title>ITAY System Card</title>
-<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700;900&family=Rajdhani:wght@500;600;700&display=block" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800&family=Barlow:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=block" rel="stylesheet">
 <style>
   /* 90x50mm trim + 3mm bleed = 96x56mm. Safe area 4mm inside trim (7mm from page edge). */
   @page { size: 96mm 56mm; margin: 0; }
-  :root{ --black:#07090D; --navy:#0B1A30; --navy-2:#13294A; --steel:#7F93AD; --white:#FFFFFF; --line:rgba(255,255,255,.22); }
+  :root{ --black:#07090D; --navy:#0B1A30; --navy-2:#1A3358; --steel:#8FA2BC; --white:#FFFFFF; }
   *{ margin:0; padding:0; box-sizing:border-box; }
-  body{ -webkit-print-color-adjust:exact; print-color-adjust:exact; background:#333; }
+  body{ -webkit-print-color-adjust:exact; print-color-adjust:exact; background:#333;
+        font-feature-settings:"kern" 1; text-rendering:geometricPrecision; }
   .page{ width:96mm; height:56mm; position:relative; overflow:hidden; page-break-after:always; }
-  .safe{ position:absolute; top:7mm; bottom:7mm; right:7mm; left:7mm; }
-  .en{ font-family:'Rajdhani',sans-serif; direction:ltr; }
-  .he{ font-family:'Heebo',sans-serif; }
+  .safe{ position:absolute; top:7mm; bottom:7mm; left:7.5mm; right:7mm; }
+  .mono{ font-family:'IBM Plex Mono',monospace; font-weight:500; text-transform:uppercase; }
 
-  /* ---------- FRONT: photo + system name ---------- */
+  /* ---------- FRONT ---------- */
   .front{ background:var(--black); color:var(--white); }
-  .front .photo{ position:absolute; inset:0; background:url(hero.png) center 40%/cover no-repeat; filter:grayscale(.35) contrast(1.08); transform:scaleX(-1); }
+  .front .photo{ position:absolute; inset:0; background:url(hero.png) 62% 40%/cover no-repeat; filter:grayscale(.3) contrast(1.06); }
   .front .shade{ position:absolute; inset:0;
-     background:linear-gradient(270deg, rgba(7,9,13,.88) 0%, rgba(7,9,13,.70) 40%, rgba(11,26,48,.18) 75%, rgba(11,26,48,0) 100%); }
-  .kicker{ display:flex; align-items:center; gap:1.6mm; font-size:6pt; font-weight:600; letter-spacing:1.6pt; color:var(--steel); justify-content:flex-end; }
-  .kicker::before{ content:""; width:5mm; height:.35mm; background:var(--steel); }
-  .sys-he{ margin-top:2.2mm; font-family:'Heebo'; font-weight:900; font-size:23pt; line-height:.95; letter-spacing:-.2pt; }
-  .sys-he span{ display:block; font-weight:500; font-size:10pt; letter-spacing:.4pt; color:rgba(255,255,255,.75); margin-bottom:.6mm; }
-  .sys-en{ margin-top:1.8mm; font-family:'Rajdhani'; font-weight:700; font-size:10.5pt; letter-spacing:4.2pt; direction:ltr; text-align:right; }
-  .mission{ position:absolute; bottom:0; right:0; text-align:right; }
-  .mission .he{ font-weight:500; font-size:6.8pt; }
-  .mission .en{ font-weight:500; font-size:5.8pt; letter-spacing:1.1pt; color:var(--steel); margin-top:.6mm; text-transform:uppercase; }
-  .mark{ position:absolute; bottom:-1mm; left:0; width:9mm; height:9mm; color:var(--white); opacity:.9; }
+     background:linear-gradient(90deg, rgba(7,9,13,.94) 0%, rgba(7,9,13,.80) 36%, rgba(11,26,48,.20) 70%, rgba(11,26,48,0) 100%); }
+  .kicker{ display:flex; align-items:center; gap:1.8mm; font-size:5.2pt; letter-spacing:1.5pt; color:var(--steel); }
+  .kicker::before{ content:""; width:4mm; height:.3mm; background:var(--steel); }
+  .wordmark{ margin-top:3mm; font-family:'Barlow Condensed'; font-weight:800; font-size:40pt; line-height:.78;
+             letter-spacing:1.5pt; text-transform:uppercase; }
+  .system{ margin-top:2.2mm; font-family:'Barlow Condensed'; font-weight:500; font-size:10.5pt; line-height:1;
+           letter-spacing:7.6pt; text-transform:uppercase; color:rgba(255,255,255,.88); }
+  .mission{ position:absolute; bottom:0; left:0; }
+  .mission .line{ width:6mm; height:.45mm; background:var(--white); margin-bottom:2mm; }
+  .mission p{ font-family:'Barlow'; font-weight:500; font-size:6.8pt; line-height:1.35; letter-spacing:.15pt; color:rgba(255,255,255,.92); }
 
-  /* ---------- BACK: bilingual identity ---------- */
+  /* ---------- BACK ---------- */
   .back{ background:var(--white); color:var(--black); }
-  .back .band{ position:absolute; left:0; right:0; bottom:0; height:15mm; background:var(--navy); }
-  .back .band::before{ content:""; position:absolute; left:0; right:0; top:0; height:.7mm; background:var(--black); }
-  .cols{ position:absolute; top:10mm; left:7mm; right:7mm; height:24mm; display:flex; justify-content:space-between; }
-  .col-he{ text-align:right; }
-  .col-en{ text-align:left; direction:ltr; }
-  .divider{ position:absolute; top:10.6mm; left:50%; width:.3mm; height:21mm; background:#D5DBE4; }
-  .name-he{ font-family:'Heebo'; font-weight:900; font-size:13pt; line-height:1; }
-  .name-en{ font-family:'Rajdhani'; font-weight:700; font-size:13.5pt; line-height:1; letter-spacing:1.2pt; text-transform:uppercase; }
-  .role-he{ margin-top:2mm; font-family:'Heebo'; font-weight:500; font-size:6.9pt; line-height:1.45; color:var(--navy-2); }
-  .role-en{ margin-top:2mm; font-family:'Rajdhani'; font-weight:600; font-size:6.6pt; line-height:1.45; letter-spacing:.9pt; text-transform:uppercase; color:var(--navy-2); }
-  .co-he{ margin-top:2.6mm; font-family:'Heebo'; font-weight:900; font-size:8.5pt; color:var(--navy); }
-  .co-en{ margin-top:2.6mm; font-family:'Rajdhani'; font-weight:700; font-size:8.5pt; letter-spacing:2.4pt; color:var(--navy); }
-  .contact{ position:absolute; left:7mm; right:7mm; bottom:5mm; height:8mm; display:flex; justify-content:space-between; align-items:center; color:var(--white); direction:ltr; }
-  .contact div{ display:flex; align-items:center; gap:1.6mm; font-family:'Rajdhani'; font-weight:600; font-size:8pt; letter-spacing:.7pt; }
-  .contact svg{ width:3mm; height:3mm; fill:none; stroke:var(--white); stroke-width:2; stroke-linecap:round; stroke-linejoin:round; }
+  .back .band{ position:absolute; left:0; right:0; bottom:0; height:16mm; background:var(--navy); }
+  .back .band::before{ content:""; position:absolute; left:0; right:0; top:0; height:.6mm; background:var(--black); }
+  .id{ position:absolute; top:11.5mm; left:7.5mm; }
+  .name{ font-family:'Barlow Condensed'; font-weight:700; font-size:19pt; line-height:.9; letter-spacing:.6pt; text-transform:uppercase; }
+  .role{ margin-top:2.4mm; font-size:5.6pt; letter-spacing:1.4pt; color:var(--navy-2); }
+  .role i{ font-style:normal; color:#B4BFCE; padding:0 .9mm; }
+  .co{ position:absolute; top:11.5mm; right:7mm; text-align:right; }
+  .co b{ display:block; font-family:'Barlow Condensed'; font-weight:800; font-size:13pt; line-height:.85; letter-spacing:1pt; color:var(--navy); }
+  .co span{ display:block; margin-top:1.2mm; font-family:'Barlow Condensed'; font-weight:500; font-size:6pt; letter-spacing:3.4pt; margin-right:-3.4pt; color:var(--navy-2); }
+  .contact{ position:absolute; left:7.5mm; right:7mm; bottom:4.6mm; height:8mm; display:flex; justify-content:space-between; align-items:center; color:var(--white); }
+  .contact div{ display:flex; flex-direction:column; gap:.7mm; }
+  .contact small{ font-family:'IBM Plex Mono'; font-weight:400; font-size:4.6pt; letter-spacing:1.4pt; color:var(--steel); text-transform:uppercase; }
+  .contact span{ font-family:'Barlow'; font-weight:500; font-size:7.6pt; letter-spacing:.3pt; }
+  .contact .r{ text-align:right; }
 </style>
 </head>
 <body>
@@ -56,35 +55,27 @@
   <div class="photo"></div>
   <div class="shade"></div>
   <div class="safe">
-    <div class="kicker en">FRIENDLY-FIRE PREVENTION</div>
-    <div class="sys-he"><span>מערכת</span>איתי</div>
-    <div class="sys-en">ITAY SYSTEM</div>
+    <div class="kicker mono">Friendly-fire prevention</div>
+    <div class="wordmark">Itay</div>
+    <div class="system">System</div>
     <div class="mission">
-      <div class="he">מניעת ירי על כוחותינו בשטח בנוי</div>
-      <div class="en">Preventing friendly fire in urban combat</div>
+      <div class="line"></div>
+      <p>Preventing friendly fire<br>in urban combat.</p>
     </div>
   </div>
 </section>
 
 <!-- BACK -->
 <section class="page back">
-  <div class="divider"></div>
-  <div class="cols">
-    <div class="col-he">
-      <div class="name-he">זיו שלום</div>
-      <div class="role-he">מייסד · ממציא · מנכ״ל</div>
-      <div class="co-he">מערכת איתי</div>
-    </div>
-    <div class="col-en">
-      <div class="name-en">Ziv Shalom</div>
-      <div class="role-en">Founder · Inventor · CEO</div>
-      <div class="co-en">ITAY SYSTEM</div>
-    </div>
+  <div class="id">
+    <div class="name">Ziv Shalom</div>
+    <div class="role mono">Founder<i>/</i>Inventor<i>/</i>CEO</div>
   </div>
+  <div class="co"><b>ITAY</b><span>SYSTEM</span></div>
   <div class="band"></div>
   <div class="contact">
-    <div><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg>Zivshalom03@gmail.com</div>
-    <div><svg viewBox="0 0 24 24"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg>+972 52-475-7573</div>
+    <div><small>Email</small><span>Zivshalom03@gmail.com</span></div>
+    <div class="r"><small>Phone</small><span>+972 52-475-7573</span></div>
   </div>
 </section>
 
