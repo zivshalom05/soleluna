@@ -35,9 +35,9 @@
   .back .band{ position:absolute; left:0; right:0; bottom:0; height:16mm; background:var(--navy); }
   .back .band::before{ content:""; position:absolute; left:0; right:0; top:0; height:.6mm; background:var(--black); }
   .id{ position:absolute; top:11.5mm; left:7.5mm; }
-  .name{ display:table; font-family:'Barlow Condensed'; font-weight:700; font-size:19pt; line-height:.9; letter-spacing:.6pt; text-transform:uppercase; }
-  .role{ display:table; margin-top:2.4mm; font-size:5.6pt; letter-spacing:1.4pt; color:var(--navy-2); }
-  .role i{ font-style:normal; color:#B4BFCE; padding:0 .9mm; }
+  .name{ display:table; font-family:'Barlow Condensed'; font-weight:700; font-size:16pt; line-height:.9; letter-spacing:.6pt; text-transform:uppercase; }
+  .role{ display:table; margin-top:2.4mm; font-size:4.6pt; letter-spacing:1.4pt; color:var(--navy-2); }
+  .role i{ font-style:normal; color:#B4BFCE; padding:0 .7mm; }
   .co{ position:absolute; top:9mm; right:7mm; display:flex; flex-direction:column; align-items:flex-end; }
   .co b{ display:block; font-family:'Saira Stencil One'; font-weight:400; font-size:24pt; line-height:.8; letter-spacing:0; color:var(--navy); }
   .co span{ display:block; margin-top:1.2mm; font-family:'Barlow Condensed'; font-weight:500; font-size:7.4pt; margin-top:1.8mm; color:var(--navy-2); }
@@ -93,7 +93,7 @@ function fitFont(el, W){
 document.fonts.ready.then(()=>{
   fitSpacing(document.querySelector('.system'), vis(document.querySelector('.wordmark')));
   fitSpacing(document.querySelector('.co span'), vis(document.querySelector('.co b')));
-  fitFont(document.querySelector('.name'), vis(document.querySelector('.role')));
+  fitSpacing(document.querySelector('.role'), vis(document.querySelector('.name')));
   window.__fitted=true;
 });
 </script>
