@@ -22,9 +22,9 @@
      background:linear-gradient(90deg, rgba(7,9,13,.94) 0%, rgba(7,9,13,.80) 36%, rgba(11,26,48,.20) 70%, rgba(11,26,48,0) 100%); }
   .kicker{ display:flex; align-items:center; gap:1.8mm; font-size:5.2pt; letter-spacing:1.5pt; color:var(--steel); }
   .kicker::before{ content:""; width:4mm; height:.3mm; background:var(--steel); }
-  .wordmark{ margin-top:3.4mm; font-family:'Saira Stencil One'; font-weight:400; font-size:36pt; line-height:.8;
-             letter-spacing:1.5pt; text-transform:uppercase; }
-  .system{ margin-top:2.2mm; font-family:'Barlow Condensed'; font-weight:500; font-size:10.5pt; line-height:1;
+  .wordmark{ display:table; margin-top:3.4mm; font-family:'Saira Stencil One'; font-weight:400; font-size:36pt; line-height:.8;
+             letter-spacing:0; text-transform:uppercase; }
+  .system{ display:table; margin-top:2.2mm; font-family:'Barlow Condensed'; font-weight:500; font-size:10.5pt; line-height:1;
            letter-spacing:7.6pt; text-transform:uppercase; color:rgba(255,255,255,.88); }
   .mission{ position:absolute; bottom:0; left:0; }
   .mission .line{ width:6mm; height:.45mm; background:var(--white); margin-bottom:2mm; }
@@ -35,12 +35,12 @@
   .back .band{ position:absolute; left:0; right:0; bottom:0; height:16mm; background:var(--navy); }
   .back .band::before{ content:""; position:absolute; left:0; right:0; top:0; height:.6mm; background:var(--black); }
   .id{ position:absolute; top:11.5mm; left:7.5mm; }
-  .name{ font-family:'Barlow Condensed'; font-weight:700; font-size:19pt; line-height:.9; letter-spacing:.6pt; text-transform:uppercase; }
-  .role{ margin-top:2.4mm; font-size:5.6pt; letter-spacing:1.4pt; color:var(--navy-2); }
+  .name{ display:table; font-family:'Barlow Condensed'; font-weight:700; font-size:19pt; line-height:.9; letter-spacing:.6pt; text-transform:uppercase; }
+  .role{ display:table; margin-top:2.4mm; font-size:5.6pt; letter-spacing:1.4pt; color:var(--navy-2); }
   .role i{ font-style:normal; color:#B4BFCE; padding:0 .9mm; }
-  .co{ position:absolute; top:9mm; right:7mm; text-align:right; }
-  .co b{ display:block; font-family:'Saira Stencil One'; font-weight:400; font-size:24pt; line-height:.8; letter-spacing:1.2pt; margin-right:-1.2pt; color:var(--navy); }
-  .co span{ display:block; margin-top:1.2mm; font-family:'Barlow Condensed'; font-weight:500; font-size:7.4pt; letter-spacing:4.6pt; margin-right:-4.6pt; margin-top:1.8mm; color:var(--navy-2); }
+  .co{ position:absolute; top:9mm; right:7mm; display:flex; flex-direction:column; align-items:flex-end; }
+  .co b{ display:block; font-family:'Saira Stencil One'; font-weight:400; font-size:24pt; line-height:.8; letter-spacing:0; color:var(--navy); }
+  .co span{ display:block; margin-top:1.2mm; font-family:'Barlow Condensed'; font-weight:500; font-size:7.4pt; margin-top:1.8mm; color:var(--navy-2); }
   .contact{ position:absolute; left:7.5mm; right:7mm; bottom:4.6mm; height:8mm; display:flex; justify-content:space-between; align-items:center; color:var(--white); }
   .contact div{ display:flex; flex-direction:column; gap:.7mm; }
   .contact small{ font-family:'IBM Plex Mono'; font-weight:400; font-size:4.6pt; letter-spacing:1.4pt; color:var(--steel); text-transform:uppercase; }
@@ -79,5 +79,23 @@
   </div>
 </section>
 
+<script>
+/* Fit companion lines to their reference widths (optical, ignoring trailing letter-spacing). */
+function vis(el){ return el.getBoundingClientRect().width - (parseFloat(getComputedStyle(el).letterSpacing)||0); }
+function fitSpacing(el, W){
+  el.style.letterSpacing='0px'; el.style.marginRight='0px';
+  const w0=el.getBoundingClientRect().width, n=el.textContent.trim().length;
+  const ls=(W-w0)/(n-1); el.style.letterSpacing=ls+'px'; el.style.marginRight=(-ls)+'px';
+}
+function fitFont(el, W){
+  for(let i=0;i<4;i++){ const fs=parseFloat(getComputedStyle(el).fontSize); el.style.fontSize=(fs*W/vis(el))+'px'; }
+}
+document.fonts.ready.then(()=>{
+  fitSpacing(document.querySelector('.system'), vis(document.querySelector('.wordmark')));
+  fitSpacing(document.querySelector('.co span'), vis(document.querySelector('.co b')));
+  fitFont(document.querySelector('.name'), vis(document.querySelector('.role')));
+  window.__fitted=true;
+});
+</script>
 </body>
 </html>
