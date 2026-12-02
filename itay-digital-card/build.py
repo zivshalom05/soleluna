@@ -1,4 +1,6 @@
-qr = open("qr-datauri.txt").read().strip()
+import segno
+lines=["BEGIN:VCARD","VERSION:3.0","N:Shalom;Ziv","FN:Ziv Shalom","ORG:ITAY System","TITLE:Founder\\, Inventor & CEO","TEL;TYPE=CELL:+972524757573","EMAIL:Zivshalom03@gmail.com","END:VCARD"]
+qr = segno.make("\n".join(lines), error="l").svg_data_uri(scale=10, border=0, dark="#0B1A30", light=None)
 html = r'''<title>Ziv Shalom · ITAY</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Saira+Stencil+One&family=Barlow+Condensed:wght@500;700&family=Barlow:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
