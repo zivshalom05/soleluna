@@ -1,0 +1,45 @@
+@page { size: A4 landscape; margin: 0; }
+* { box-sizing: border-box; }
+body { margin: 0; font-family: "DejaVu Sans", "WenQuanYi Zen Hei", sans-serif; color: #1b2233; font-size: 9.5pt; background: #ddd; }
+.zh { font-family: "WenQuanYi Zen Hei", sans-serif; color: #5a6275; font-weight: normal; }
+.he { color: #8a90a0; font-size: 8pt; }
+.page { width: 297mm; height: 210mm; padding: 9mm 11mm; background: #fff; page-break-after: always; overflow: hidden; position: relative; margin: 0 auto 6mm; }
+@media print { body { background: #fff; } .page { margin: 0; } }
+header { display: flex; align-items: center; gap: 8mm; border-bottom: 1.5px solid #1b2233; padding-bottom: 3mm; margin-bottom: 4mm; }
+.brand { font-family: "DejaVu Serif", serif; font-size: 17pt; letter-spacing: .5px; }
+.brand span { color: #b08a4a; }
+.ttl { flex: 1; } h1 { font-size: 15pt; margin: 0; } h1 .zh { font-size: 12pt; }
+.sub { color: #5a6275; font-size: 8.5pt; margin-top: 1mm; }
+.meta { text-align: right; font-size: 8pt; color: #5a6275; line-height: 1.5; } .meta b { color: #1b2233; }
+h3 { font-size: 10.5pt; margin: 2mm 0 2mm; border-left: 3px solid #b08a4a; padding-left: 2mm; }
+.views { display: flex; gap: 3mm; height: 98mm; }
+.views figure { flex: 1; margin: 0; background: #f4f5f8; border-radius: 2mm; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 2mm; }
+.views img { max-width: 100%; max-height: 84mm; object-fit: contain; }
+figcaption { font-size: 8pt; text-align: center; margin-top: 1mm; font-weight: bold; }
+.cols2 { display: grid; grid-template-columns: 1fr 1fr; gap: 7mm; }
+ul { margin: 0; padding-left: 4.5mm; } li { margin-bottom: 1.3mm; line-height: 1.3; }
+.sk { width: 100%; max-height: 62mm; object-fit: contain; border: 1px solid #e3e5eb; }
+.cols-spec { display: grid; grid-template-columns: 62mm 1fr; gap: 5mm; }
+.measimg img { width: 100%; max-height: 150mm; object-fit: contain; background: #f4f5f8; }
+table { border-collapse: collapse; width: 100%; }
+.spec th, .spec td { border: 1px solid #d4d7df; padding: 1mm 1.5mm; font-size: 8pt; }
+.spec th { background: #1b2233; color: #fff; font-size: 8pt; }
+.spec th.base { background: #b08a4a; } .spec td.base { background: #fbf4e6; font-weight: bold; }
+.spec .code { font-weight: bold; text-align: center; color: #1f4fd1; font-size: 9pt; }
+.spec .pom { line-height: 1.25; }
+.num { text-align: center; white-space: nowrap; }
+.tbc { background: #ffe9b3; color: #7a5200; border-radius: 1mm; padding: 0 1mm; font-size: 7pt; font-weight: bold; white-space: nowrap; }
+.note { font-size: 7.8pt; color: #444b5c; margin: 2mm 0 0; line-height: 1.35; }
+.bom th, .bom td { border: 1px solid #d4d7df; padding: 1mm 1.5mm; font-size: 7.8pt; vertical-align: top; }
+.bom th { background: #eef0f4; text-align: left; }
+.lineup { width: 100%; height: 50mm; object-fit: contain; background: #f4f5f8; }
+.lineuplbl { display: flex; justify-content: space-around; font-weight: bold; margin: -1mm 0 1mm; padding: 0 8mm; }
+.open li { margin-bottom: 2mm; }
+.cover { padding: 14mm 16mm; }
+.cover .big { font-size: 30pt; margin-bottom: 3mm; }
+.cover h1 { font-size: 18pt; } .cover h2 { font-size: 13pt; font-weight: normal; margin: 2mm 0 4mm; }
+.coverimgs { display: flex; gap: 6mm; height: 82mm; margin-bottom: 4mm; }
+.coverimgs img { height: 100%; flex: 1; object-fit: contain; background: #f4f5f8; border-radius: 2mm; }
+.kv td { padding: 1.2mm 2mm; border-bottom: 1px solid #e3e5eb; font-size: 8.5pt; vertical-align: top; } .kv td:first-child { width: 34mm; font-weight: bold; }
+.appx{width:100%;height:160mm;object-fit:contain}
+.lineup{height:58mm}

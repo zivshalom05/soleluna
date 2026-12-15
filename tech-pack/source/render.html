@@ -1,0 +1,93 @@
+<!doctype html><html><head><meta charset="utf-8">
+<script type="importmap">{"imports":{"three":"/node_modules/three/build/three.module.js","three/addons/":"/node_modules/three/examples/jsm/"}}</script>
+</head><body style="margin:0;background:#fff">
+<script type="module">
+import * as THREE from 'three';
+import { GLTFExporter } from 'three/addons/exporters/GLTFExporter.js';
+import { OBJExporter } from 'three/addons/exporters/OBJExporter.js';
+import { buildShirt, buildPants, dimLine } from '/model.js';
+import { SHIRT, PANTS, SIZES, graded } from '/specs.js';
+
+const W = 1200, H = 1500;
+const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true, alpha: false });
+renderer.setSize(W, H); renderer.setPixelRatio(1); renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.05;
+document.body.appendChild(renderer.domElement);
+
+function scene(obj) {
+  const sc = new THREE.Scene(); sc.background = new THREE.Color(0xf4f5f8);
+  sc.add(new THREE.HemisphereLight(0xffffff, 0xb8bcc8, 1.25));
+  const k = new THREE.DirectionalLight(0xffffff, 1.6); k.position.set(60, 120, 140); sc.add(k);
+  const f = new THREE.DirectionalLight(0xffffff, 0.7); f.position.set(-120, 40, 60); sc.add(f);
+  const r = new THREE.DirectionalLight(0xffffff, 0.8); r.position.set(0, 80, -150); sc.add(r);
+  sc.add(obj); return sc;
+}
+function bbox(obj) { return new THREE.Box3().setFromObject(obj); }
+function shot(obj, view, extra) {
+  const sc = scene(obj); if (extra) sc.add(extra);
+  const bb = bbox(obj), c = bb.getCenter(new THREE.Vector3()), sz = bb.getSize(new THREE.Vector3());
+  const span = Math.max(sz.y, Math.max(sz.x, sz.z) * H / W) * 1.12;
+  const dirs = { front: [0, 0, 1], back: [0, 0, -1], left: [1, 0, 0], right: [-1, 0, 0], q_front: [0.75, 0.18, 1], q_back: [-0.75, 0.18, -1], top: [0, 1, 0.0001] };
+  const d = new THREE.Vector3(...dirs[view]).normalize();
+  let cam;
+  if (view.startsWith('q_')) { cam = new THREE.PerspectiveCamera(26, W / H, 1, 2000); const dist = span / 2 / Math.tan(THREE.MathUtils.degToRad(13)) * 1.02; cam.position.copy(c).addScaledVector(d, dist); }
+  else { cam = new THREE.OrthographicCamera(-span * W / H / 2, span * W / H / 2, span / 2, -span / 2, 1, 2000); cam.position.copy(c).addScaledVector(d, 500); }
+  cam.lookAt(c); renderer.render(sc, cam);
+  return renderer.domElement.toDataURL('image/png');
+}
+async function glb(obj) {
+  const ex = new GLTFExporter();
+  const buf = await ex.parseAsync(obj, { binary: true });
+  let s = ''; const u = new Uint8Array(buf); for (let i = 0; i < u.length; i += 0x8000) s += String.fromCharCode.apply(null, u.subarray(i, i + 0x8000));
+  return btoa(s);
+}
+function shirtDims(m) {
+  const g = new THREE.Group(), z = 30;
+  const D = m.D, K = m.K, shY = K - 4.5;
+  g.add(dimLine([-m.A / 4 - 4, D - 1, z], [m.A / 4 + 4, D - 1, z], 'A'));
+  g.add(dimLine([-m.B / 4 - 3, 13, z], [m.B / 4 + 3, 13, z], 'B'));
+  g.add(dimLine([-m.C / 4 - 4, 0, z], [m.C / 4 + 4, 0, z], 'C'));
+  g.add(dimLine([m.A / 4 + 6, 0, z], [m.A / 4 + 6, D, z], 'D'));
+  g.add(dimLine([-m.I / 2, shY + 1, z], [m.I / 2, shY + 1, z], 'I'));
+  return g;
+}
+function pantsDims(m) {
+  const g = new THREE.Group(), z = 30, top = m.E, yc = m.D;
+  g.add(dimLine([-m.A / 4 - 3, top + 1.5, z], [m.A / 4 + 3, top + 1.5, z], 'A'));
+  g.add(dimLine([-m.I / 4 - 3, top - 18, z], [m.I / 4 + 3, top - 18, z], 'I'));
+  g.add(dimLine([0.6, top - 1.5, z], [0.6, yc, z], 'B'));
+  g.add(dimLine([-34, 0, z], [-34, top, z], 'E'));
+  g.add(dimLine([-3, yc - 1, z], [-11, 0.5, z], 'D'));
+  g.add(dimLine([1, yc - 2.5, z], [23, yc - 2.5, z], 'F'));
+  g.add(dimLine([2, yc - 33, z], [22, yc - 33, z], 'G'));
+  g.add(dimLine([3, 0.8, z], [24, 0.8, z], 'H'));
+  return g;
+}
+window.run = async (what) => {
+  const out = {};
+  const views = ['front', 'back', 'left', 'right', 'q_front', 'q_back'];
+  const specs = { shirt: [SHIRT, buildShirt, shirtDims], pants: [PANTS, buildPants, pantsDims] };
+  for (const key of Object.keys(specs)) {
+    const [spec, build, dims] = specs[key];
+    const m = graded(spec, spec.base);
+    const obj = build(m);
+    for (const v of views) out[`${key}_${v}`] = shot(obj, v);
+    out[`${key}_measure`] = shot(obj, 'front', dims(m));
+    if (what !== 'quick') {
+      for (const s of SIZES) out[`${key}_${s}.glb`] = await glb(build(graded(spec, s)));
+      out[`${key}_${spec.base}.obj`] = btoa(unescape(encodeURIComponent(new OBJExporter().parse(obj))));
+      // size line-up (same scale)
+      const row = new THREE.Group(); let x = 0;
+      SIZES.forEach((s) => { const o = build(graded(spec, s)); o.position.x = x; row.add(o); x += key === 'shirt' ? 95 : 62; });
+      row.position.x = -x / 2 + (key === 'shirt' ? 47 : 31);
+      const save = [W, H]; renderer.setSize(2400, 900);
+      out[`${key}_sizes`] = (() => { const sc = scene(row); const bb = bbox(row), c = bb.getCenter(new THREE.Vector3()), sz = bb.getSize(new THREE.Vector3());
+        const sp = Math.max(sz.y * 1.12, sz.x * 1.04 * 900 / 2400);
+        const cam = new THREE.OrthographicCamera(-sp * 2400 / 900 / 2, sp * 2400 / 900 / 2, sp / 2, -sp / 2, 1, 2000); cam.position.set(c.x, c.y, 500); cam.lookAt(c); renderer.render(sc, cam); return renderer.domElement.toDataURL('image/png'); })();
+      renderer.setSize(...save);
+    }
+  }
+  return out;
+};
+window.ready = true;
+</script></body></html>
