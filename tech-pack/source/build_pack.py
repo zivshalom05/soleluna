@@ -1,6 +1,6 @@
 import json, html
 J = json.load(open('specs.json')); ST, G = J['STYLES'], J['g']
-DATE, VER = '2026-12-16', 'v2.0'
+DATE, VER = '2026-12-16', 'v2.1'
 e = html.escape
 def fmt(v): return ('%g' % v) if isinstance(v, (int, float)) else e(str(v))
 FLAG = {'': '', 'tbc': ' <span class="tbc">TBC 待确认</span>', 'measure': ' <span class="msr">TO MEASURE 待测量</span>'}
@@ -85,7 +85,8 @@ pages.append(f'''<section class="page cover"><div class="brand big">sole<span>&a
 <div class="coverimgs"><img src="img/wshirt_q_front.jpg"><img src="img/wpants_q_front.jpg"><img src="img/mshirt_q_front.jpg"><img src="img/mpants_q_front.jpg"></div>
 <table class="kv">
 <tr><td>Styles 款号</td><td><b>SL-W-SH01</b> women's shirt 女衬衫 (XS–XL, sample S) · <b>SL-W-PT01</b> women's trousers 女裤 (XS–XL, sample L/EU42) · <b>SL-M-SH01</b> men's shirt 男衬衫 (S–XL, sample L) · <b>SL-M-PT01</b> men's trousers 男裤 (S–XL, sample L)</td></tr>
-<tr><td>New in v2.0 新增</td><td><b>①</b> Hidden expanding elastic waistband on BOTH trousers (replaces belt) 两款长裤均加暗藏松紧腰 · <b>②</b> Inside button to fold the leg up and shorten the length, on BOTH trousers 两款长裤均加裤脚内扣调节长度 · <b>③</b> Men's styles + women/men comparison 新增男装及男女对比 — see pages 15–19</td></tr>
+<tr><td>New in v2.1 更新</td><td>All 3D images re-made as real cloth-simulated 3D models (Blender); both trouser features are now shown in 3D — page 18. Measurements are unchanged from v2.0. <span class="zh">全部3D图改用真实布料模拟3D模型重新制作；长裤两项特殊设计以3D展示（第18页）。尺寸与v2.0一致。</span></td></tr>
+<tr><td>New in v2.0 新增</td><td><b>①</b> Hidden expanding elastic waistband on BOTH trousers (replaces belt) 两款长裤均加暗藏松紧腰 · <b>②</b> Inside button to fold the leg up and shorten the length, on BOTH trousers 两款长裤均加裤脚内扣调节长度 · <b>③</b> Men's styles + women/men comparison 新增男装及男女对比 — see pages 15–20</td></tr>
 <tr><td>Units 单位</td><td>cm, finished garment measurements, measured flat 成衣尺寸，平铺测量 (cm). ★ = measured sample size 样衣码</td></tr>
 <tr><td>Legend 图例</td><td>no mark = given by brand 品牌提供 · <span class="tbc">TBC 待确认</span> = proposal, factory please confirm 建议值请确认 · <span class="msr">TO MEASURE 待测量</span> = not measured yet, value is a placeholder only — do NOT cut bulk from it 尚未测量，仅为占位值，不可用于大货</td></tr>
 <tr><td>Request 要求</td><td>1 proto sample per style in sample size → fit approval → size set → PP sample → bulk <span class="zh">每款先做1件样衣 → 确认版型 → 齐码样 → 产前样 → 大货</span></td></tr>
@@ -111,9 +112,10 @@ f'''<div class="cols2"><div><h3>Must fix vs. previous samples 必须改进</h3>{
 <tr><td>15</td><td><b>Trouser features overview 长裤两项特殊设计总览</b> (both trousers)</td></tr>
 <tr><td>16</td><td>Feature ① Hidden expanding elastic waistband 暗藏松紧腰</td></tr>
 <tr><td>17</td><td>Feature ② Inside-button adjustable length 裤脚内扣调节长度</td></tr>
-<tr><td>18–19</td><td>Women vs. men comparison 男女款对比 — trousers, shirts</td></tr>
-<tr><td>20</td><td>Open items, quality, packing, sign-off 待确认事项、质量、包装、签字</td></tr>
-<tr><td>21–24</td><td>Appendix: original sketches (women's) 附录：原始草图（女款）</td></tr></tbody></table>
+<tr><td>18</td><td><b>Features ① + ② in 3D 两项设计3D图</b></td></tr>
+<tr><td>19–20</td><td>Women vs. men comparison 男女款对比 — trousers, shirts</td></tr>
+<tr><td>21</td><td>Open items, quality, packing, sign-off 待确认事项、质量、包装、签字</td></tr>
+<tr><td>22–25</td><td>Appendix: original sketches (women's) 附录：原始草图（女款）</td></tr></tbody></table>
 <h3>Fabric 面料</h3>{li([
  ("Linen / linen-lyocell, garment or piece dyed, pre-shrunk. Exact quality and colour per approved swatch from sole&luna.", "亚麻/亚麻天丝，染色，预缩。具体品质及颜色以品牌确认色卡为准。"),
  ("Linen stretches on the bias — keep grain straight on all main pieces; stay-tape necklines, armholes and pocket openings.", "亚麻斜向易拉伸 — 主要裁片保持直丝；领口、袖窿、袋口加牵条。")])}</div></div>''')
@@ -215,10 +217,10 @@ style_pages('mpants', "Sample size L · flat front, tapered leg · hidden elasti
 gw, gm = G['wpants']['L'], G['mpants']['L']
 page("Trouser features — overview (how it must look)", "长裤两项特殊设计 — 总览（成品效果）", "SL-W-PT01 + SL-M-PT01", "Both features are on BOTH trousers, women's and men's · 两项设计男女裤均有",
 f'''<div class="feat"><div class="fbox"><h2><span class="no">①</span> Expanding hidden elastic waistband — instead of a belt <span class="zh">暗藏松紧腰 — 代替腰带</span></h2>
-<div class="frow"><div class="fsvg">{waist_svg(gm['waist'], gm['waistStr'])}</div><div class="fimg"><img src="img/mpants_waist_back.jpg"><img src="img/wpants_waist_back.jpg"><p class="cap">3D back view: men (top), women (bottom) — gathers only at the back sides <span class="zh">3D背面：上男下女 — 仅后腰两侧有碎褶</span></p></div></div>
+<div class="frow"><div class="fsvg">{waist_svg(gm['waist'], gm['waistStr'])}</div><div class="fimg one"><img src="img/mpants_waist_states.jpg"><p class="cap">3D back view: relaxed (gathers at the back sides) vs. stretched (flat) <span class="zh">3D背面：放松（后腰两侧碎褶）与拉开（平整）</span></p></div></div>
 <p class="how"><b>How it must look:</b> from the FRONT a normal tailored waistband (flat, button + zip, belt loops). At the BACK, an elastic is hidden inside the waistband on the left and right side; the centre back is flat. The waist stretches +8 cm and returns. <span class="zh">成品效果：正面为普通西裤腰头（平整，扣+拉链，裤袢）；后腰左右两侧腰头内暗藏松紧，后中平整；腰围可拉开+8cm并回弹。</span></p></div>
 <div class="fbox"><h2><span class="no">②</span> Inside button — fold the hem up INSIDE to shorten the length <span class="zh">裤脚内扣 — 向内折起缩短裤长</span></h2>
-<div class="frow"><div class="fsvg">{hem_svg(6)}</div><div class="fimg one"><img src="img/mpants_shorten.jpg"><p class="cap">3D: full length vs. buttoned up (−6 cm) <span class="zh">3D：全长与内扣后（−6cm）</span></p></div></div>
+<div class="frow"><div class="fsvg">{hem_svg(6)}</div><div class="fimg one"><img src="img/wpants_hem3d.jpg"><p class="cap">3D inside view: buttons + loops, full length vs. buttoned up (−6 cm) <span class="zh">3D内部视图：纽扣与扣袢，全长与内扣后（−6cm）</span></p></div></div>
 <p class="how"><b>How it must look:</b> nothing visible from outside. INSIDE each leg: 2 flat buttons (one on the inseam allowance, one on the outseam allowance) 12 cm above the hem edge, and 2 loops at the hem edge. Fold the hem up inside, hook the loops on the buttons → trousers are 6 cm shorter with a clean folded edge. Unbutton → full length. <span class="zh">成品效果：外面看不到任何东西。每条裤腿内侧：距脚口边12cm处，内缝及外缝缝份上各钉1粒平扣；脚口边2个扣袢。裤脚向内折起，袢扣在纽扣上 → 裤长缩短6cm，折边干净。解开 → 恢复全长。</span></p></div></div>''', 'featpage')
 
 def wrow(k):
@@ -255,6 +257,15 @@ f'''<div class="cols2"><div><div class="dbox tall">{hem_svg(6)}</div><div class=
 <tr><td><b>Men's 男裤</b> S / M / L / XL</td><td class="num">76 / 76.5 / 77 / 77.5</td><td class="num">70 / 70.5 / 71 / 71.5</td><td class="num">12</td></tr></tbody></table></div></div>''')
 
 # ================= comparison =================
+page("Features ① + ② in 3D — how it must look", "两项设计3D图 — 成品效果", "SL-W-PT01 + SL-M-PT01", "Real 3D models of both trousers, sample size L · 两款长裤真实3D模型，样衣L码",
+f'''<div class="f3d"><h3><span class="no">①</span> Elastic waistband — back view, relaxed vs. stretched <span class="zh">松紧腰 — 背面，放松与拉开</span></h3>
+<div class="f3row"><figure><img src="img/wpants_waist_states.jpg"><figcaption>Women's 女裤 SL-W-PT01</figcaption></figure><figure><img src="img/mpants_waist_states.jpg"><figcaption>Men's 男裤 SL-M-PT01</figcaption></figure></div>
+<p class="note">Gathers ONLY at the two back side sections; centre back and the whole front stay flat. Stretched = fabric lies flat, +8 cm. <span class="zh">仅后腰左右两段有碎褶；后中及整个前腰平整。拉开后面料平整，腰围+8cm。</span></p>
+<h3><span class="no">②</span> Inside-button hem — inside view of the leg bottom, full length vs. buttoned up <span class="zh">裤脚内扣 — 裤脚内部视图，全长与内扣后</span></h3>
+<div class="f3row"><figure><img src="img/wpants_hem3d.jpg"><figcaption>Women's 女裤 SL-W-PT01</figcaption></figure><figure><img src="img/mpants_hem3d.jpg"><figcaption>Men's 男裤 SL-M-PT01</figcaption></figure></div>
+<div class="f3row"><figure><img class="lo" src="img/wpants_shorten.jpg"><figcaption>Outside: women's full length / buttoned up 外观：女裤全长／内扣后</figcaption></figure><figure><img class="lo" src="img/mpants_shorten.jpg"><figcaption>Outside: men's full length / buttoned up 外观：男裤全长／内扣后</figcaption></figure></div>
+<p class="note">Loops shown red and enlarged for clarity only — make them in matching thread / self fabric (page 17). Nothing is visible from outside. <span class="zh">图中扣袢为便于识别以红色放大显示，实际用配色线袢或本布袢（见第17页）。外观看不到任何痕迹。</span></p></div>''')
+
 def cmp_table(a, b, rows):
     szs = ST[b]['sizes']
     head = ''.join(f'<th colspan="2">{z}</th>' for z in szs) + '<th>Diff. at L<br>L码差</th>'

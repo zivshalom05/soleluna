@@ -94,3 +94,11 @@ ul li{margin-bottom:1mm}
 .page:nth-child(17) .two-img img{height:60mm}
 .page:nth-child(5) .lineup,.page:nth-child(11) .lineup{height:74mm}
 .page:nth-child(5) .lineup{height:68mm}
+
+.fimg.one img{object-fit:contain;width:100%}
+.f3d h3{margin:1.5mm 0 1mm}.f3row{display:flex;gap:3mm;margin-bottom:1mm}.f3row figure{flex:1;margin:0;background:#f4f5f8;border-radius:2mm;text-align:center;font-size:7.5pt}
+.f3row img{width:100%;height:50mm;object-fit:contain;display:block}.f3row img.lo{height:38mm}
+.coverimgs{height:66mm}
+.f3row img{height:45mm}.f3row img.lo{height:27mm}
+.f3row img{height:52mm}.f3row img.lo{height:30mm}
+.f3row img{height:48mm}.f3row img.lo{height:27mm}
