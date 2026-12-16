@@ -100,6 +100,13 @@ function pinstripeTexture() {
   return t;
 }
 
+function linenTexture(hex) {
+  const c = document.createElement('canvas'); c.width = 512; c.height = 64; const x = c.getContext('2d');
+  x.fillStyle = hex; x.fillRect(0, 0, 512, 64);
+  for (let i = 0; i < 5000; i++) { x.fillStyle = `rgba(${Math.random() < 0.5 ? '255,255,255' : '90,70,40'},${Math.random() * 0.06})`; x.fillRect(Math.random() * 512, Math.random() * 64, Math.random() < 0.5 ? 1 : 6, 1); }
+  const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t;
+}
+
 // ---------------------------------------------------------------- SHIRT
 export function buildShirt(m, opts = {}) {
   const fabric = new THREE.MeshStandardMaterial({ color: opts.color || 0xf3efe6, roughness: 0.85, side: THREE.DoubleSide, name: 'shirt_fabric' });
@@ -108,9 +115,10 @@ export function buildShirt(m, opts = {}) {
   const rimMat = new THREE.MeshStandardMaterial({ color: 0xa59c8a, roughness: 0.5, name: 'button_rim' });
   const G = new THREE.Group(); G.name = 'shirt';
 
-  const D = m.D, K = m.K, shY = K - 4.5, waistY = 13, I2 = m.I / 2;
-  const [aC, bC] = axes(m.A, 0.7), [aW, bW] = axes(m.B, 0.68), [aH, bH] = axes(m.C, 0.72);
-  const [aN, bN] = axes(m.J + 1, 0.85);
+  const K = m.cb, D = m.side ?? (K - (opts.armhole ?? 27)), shY = K - (opts.slope ?? 4.5), waistY = D * 0.38, I2 = m.shoulder / 2;
+  const fs = opts.frontShorter ?? 0, sl = opts.sideLift ?? 0;
+  const [aC, bC] = axes(m.chest, 0.7), [aW, bW] = axes(m.waist, 0.68), [aH, bH] = axes(m.hem, 0.72);
+  const [aN, bN] = axes(m.neck + 1, 0.85);
   const drop = 4.5; // front neck drop
   const secA = (y) => keyed([[0, aH], [waistY, aW], [D, aC], [shY, I2 - 0.6], [K, aN]], y);
   const secB = (y) => keyed([[0, bH], [waistY, bW], [D, bC], [D + 6, bC * 0.92], [shY, 8.2], [K, bN]], y);
@@ -118,7 +126,14 @@ export function buildShirt(m, opts = {}) {
   const deform = (p) => { // drop the front neckline
     const w = smooth((p[1] - (shY - 2)) / (K - shY + 2));
     const zf = clamp01((p[2] - czAt(p[1])) / Math.max(1, secB(p[1])));
-    p[1] -= drop * w * zf * zf; return p;
+    p[1] -= drop * w * zf * zf;
+    if (p[1] < 16 && (fs || sl)) { // shirt-tail hem: front shorter, sides lifted
+      const y0 = Math.max(0, p[1]), kk = (1 - y0 / 16) ** 1.5;
+      const wf = smooth(clamp01((p[2] - czAt(y0)) / Math.max(1, secB(y0)) * 0.5 + 0.5));
+      const xs = Math.min(1, Math.abs(p[0]) / Math.max(1, secA(y0)));
+      p[1] += kk * (fs * wf + sl * xs ** 4);
+    }
+    return p;
   };
   const N = 96, secs = [];
   const ys = []; for (let y = 0; y <= K + 1e-6; y += 0.5) ys.push(y);
@@ -131,15 +146,16 @@ export function buildShirt(m, opts = {}) {
   // placket + buttons
   const pl = [];
   for (let y = 0; y <= K; y += 1) {
-    const L = onSurf(-m.O / 2, y, true), R = onSurf(m.O / 2, y, true);
+    const L = onSurf(-m.placket / 2, y, true), R = onSurf(m.placket / 2, y, true);
     if (L && R) { L[2] += 0.15; R[2] += 0.15; pl.push([L, R]); }
   }
   const plSecs = pl.map(([L, R]) => [L, R, [R[0], R[1], R[2] - 0.2], [L[0], L[1], L[2] - 0.2]]);
   G.add(Object.assign(new THREE.Mesh(loft(plSecs), fabric), { name: 'placket' }));
-  for (const sx of [-m.O / 2 + 0.2, m.O / 2 - 0.2]) G.add(tubeLine(pl.map(([L]) => [sx, L[1], lerp(L[2], pl[0][0][2], 0) + 0.18]), 0.05, seamMat));
+  for (const sx of [-m.placket / 2 + 0.2, m.placket / 2 - 0.2]) G.add(tubeLine(pl.map(([L]) => [sx, L[1], lerp(L[2], pl[0][0][2], 0) + 0.18]), 0.05, seamMat));
   const topY = pl[pl.length - 1][0][1];
-  for (let i = 0; i < 6; i++) {
-    const y = lerp(topY - 2, 6, i / 5);
+  const nBtn = opts.buttons ?? 6;
+  for (let i = 0; i < nBtn; i++) {
+    const y = lerp(topY - 2, 6, i / (nBtn - 1));
     const p = onSurf(0, y, true); const b = button(0.6, btnMat, rimMat); b.position.set(0, p[1], p[2] + 0.35); G.add(b);
   }
 
@@ -149,31 +165,34 @@ export function buildShirt(m, opts = {}) {
     for (const [x, y] of [[aC * 0.8, D + 6], [aC * 0.62, D + 1], [aC * 0.5, D - 4], [aW * 0.5, waistY], [aH * 0.5, 0.3]]) {
       const p = onSurf(s * x, y, true); if (p) pts.push(p);
     }
-    G.add(tubeLine(pts, 0.07, seamMat, 60));
+    if (opts.princess) G.add(tubeLine(pts, 0.07, seamMat, 60));
+    if (opts.bustDart) { const bd = []; for (const [x, y] of [[aC * 0.985, D - 7], [aC * 0.8, D - 5.6], [aC * 0.58, D - 4.6]]) { const p = onSurf(s * x, y, true); if (p) bd.push(p); } G.add(tubeLine(bd, 0.06, seamMat, 20)); }
     const dp = [];
     for (const [x, y] of [[aC * 0.42, D - 2], [aW * 0.45, waistY], [aH * 0.43, 3]]) { const p = onSurf(s * x, y, false); if (p) dp.push(p); }
-    G.add(tubeLine(dp, 0.06, seamMat, 40));
+    if (opts.backDarts !== false) G.add(tubeLine(dp, 0.06, seamMat, 40));
   }
   const yokeY = K - 10, yoke = [];
   for (let x = -secA(yokeY) * 0.97; x <= secA(yokeY) * 0.97; x += 1) { const p = onSurf(x, yokeY, false); if (p) yoke.push(p); }
   G.add(tubeLine(yoke, 0.07, seamMat, 80));
   // side seams
-  for (const s of [-1, 1]) { const sp = []; for (let y = 0; y <= D; y += 2) sp.push([s * (secA(y) + 0.05), y, czAt(y)]); G.add(tubeLine(sp, 0.05, seamMat, 30)); }
+  for (const s of [-1, 1]) { const sp = []; for (let y = 0; y <= D; y += 2) sp.push(deform([s * (secA(y) + 0.05), y, czAt(y)])); G.add(tubeLine(sp, 0.05, seamMat, 30)); }
 
   // sleeves
   const alpha = THREE.MathUtils.degToRad(opts.armAngle ?? 22);
-  const capH = 9, sleeveLen = m.F + capH, rB = m.G, cuffH = m.L;
+  const capH = opts.capH ?? 9, sleeveLen = m.sleeveIn + capH, rB = m.bicep, cuffH = m.cuffH;
   for (const s of [-1, 1]) {
     const d = new THREE.Vector3(s * Math.sin(alpha), -Math.cos(alpha), 0);
     const nUp = new THREE.Vector3(s * Math.cos(alpha), Math.sin(alpha), 0);
     const zAx = new THREE.Vector3(0, 0, 1);
     const [aB] = axes(rB, 0.85);
     const start = new THREE.Vector3(s * (I2 - 0.6), shY, -0.6).addScaledVector(nUp, -aB * 1.12);
-    const circAt = (t) => keyed([[0, rB * 1.05], [capH, rB], [sleeveLen - cuffH - 4, m.H + 5], [sleeveLen - cuffH, m.H + 3.5]], t);
+    const circAt = (t) => keyed([[0, rB * 1.05], [capH, rB], [sleeveLen - cuffH - 4, m.cuff + 5], [sleeveLen - cuffH, m.cuff + 3.5]], t);
     const ss = [];
-    for (let t = -2; t <= sleeveLen - cuffH + 0.5; t += 0.75) {
-      const [a, b] = axes(circAt(Math.max(0, t)), 0.85);
-      const c = start.clone().addScaledVector(d, t);
+    for (let t = -1; t <= sleeveLen - cuffH + 0.5; t += 0.75) {
+      let [a, b] = axes(circAt(Math.max(0, t)), 0.85);
+      const bMax = lerp(7.3, b, smooth(Math.max(0, t) / (capH + 8)));
+      for (let r = 0.85; b > bMax && r > 0.4; r -= 0.02) [a, b] = axes(circAt(Math.max(0, t)), r);
+      const c = start.clone().addScaledVector(d, t).addScaledVector(nUp, -(a - aB) * (1 - smooth(Math.max(0, t) / (capH + 8))) - 0.4);
       const ring = [];
       for (let i = 0; i < 64; i++) { const th = (i / 64) * TAU; const p = c.clone().addScaledVector(nUp, a * Math.cos(th)).addScaledVector(zAx, b * Math.sin(th)); ring.push([p.x, p.y, p.z]); }
       ss.push(ring);
@@ -182,23 +201,23 @@ export function buildShirt(m, opts = {}) {
     // cuff
     const cs = [];
     for (let t = sleeveLen - cuffH; t <= sleeveLen + 1e-6; t += cuffH / 6) {
-      const [a, b] = axes(m.H + 0.6, 0.8); const c = start.clone().addScaledVector(d, t); const ring = [];
+      const [a, b] = axes(m.cuff + 0.6, 0.8); const c = start.clone().addScaledVector(d, t); const ring = [];
       for (let i = 0; i < 64; i++) { const th = (i / 64) * TAU; const p = c.clone().addScaledVector(nUp, a * Math.cos(th)).addScaledVector(zAx, b * Math.sin(th)); ring.push([p.x, p.y, p.z]); }
       cs.push(ring);
     }
     G.add(Object.assign(new THREE.Mesh(loft(cs, 0.1, 0.1, s < 0), fabric), { name: 'cuff' }));
     for (const t of [sleeveLen - cuffH + 0.3, sleeveLen - 0.3]) {
-      const [a, b] = axes(m.H + 0.7, 0.8); const c = start.clone().addScaledVector(d, t); const ring = [];
+      const [a, b] = axes(m.cuff + 0.7, 0.8); const c = start.clone().addScaledVector(d, t); const ring = [];
       for (let i = 0; i <= 64; i++) { const th = (i / 64) * TAU; const p = c.clone().addScaledVector(nUp, a * Math.cos(th)).addScaledVector(zAx, b * Math.sin(th)); ring.push([p.x, p.y, p.z]); }
       G.add(tubeLine(ring, 0.05, seamMat, 64));
     }
     // cuff button (front-outer side) + sleeve placket line
-    const [aCf, bCf] = axes(m.H + 0.6, 0.8);
+    const [aCf, bCf] = axes(m.cuff + 0.6, 0.8);
     const bc = start.clone().addScaledVector(d, sleeveLen - cuffH / 2).addScaledVector(nUp, aCf * 0.35).addScaledVector(zAx, bCf * 0.95);
     const cb = button(0.5, btnMat, rimMat); cb.position.copy(bc); cb.position.z += 0.15; G.add(cb);
     // two pleats above cuff (back side)
     for (const k of [0.3, 0.6]) {
-      const [a, b] = axes(m.H + 3.5, 0.85);
+      const [a, b] = axes(m.cuff + 3.5, 0.85);
       const p0 = start.clone().addScaledVector(d, sleeveLen - cuffH - 0.1).addScaledVector(nUp, -a * k).addScaledVector(zAx, -b * Math.sqrt(1 - k * k) - 0.1);
       const p1 = start.clone().addScaledVector(d, sleeveLen - cuffH - 4).addScaledVector(nUp, -a * k).addScaledVector(zAx, -b * Math.sqrt(1 - k * k) - 0.1);
       G.add(tubeLine([[p0.x, p0.y, p0.z], [p1.x, p1.y, p1.z]], 0.05, seamMat, 6));
@@ -211,12 +230,12 @@ export function buildShirt(m, opts = {}) {
     const p = deform([x, K, z]); return [p[0], p[1] + h, p[2]];
   };
   const st = [];
-  for (let h = -0.5; h <= m.N + 1e-6; h += m.N / 4) { const r = []; for (let i = 0; i < 72; i++) r.push(standTop((i / 72) * TAU, h)); st.push(r); }
+  for (let h = -0.5; h <= m.stand + 1e-6; h += m.stand / 4) { const r = []; for (let i = 0; i < 72; i++) r.push(standTop((i / 72) * TAU, h)); st.push(r); }
   G.add(Object.assign(new THREE.Mesh(loft(st), fabric), { name: 'collar_stand' }));
-  const sb = button(0.45, btnMat, rimMat); const sp = standTop(0, m.N / 2); sb.position.set(sp[0], sp[1], sp[2] + 0.3); G.add(sb);
+  const sb = button(0.45, btnMat, rimMat); const sp = standTop(0, m.stand / 2); sb.position.set(sp[0], sp[1], sp[2] + 0.3); G.add(sb);
   // collar leaf: from right front around the back to left front; outer edge found by walking down the body surface
   const th0 = 0.14, rows = [];
-  const leafW = (th) => lerp(m.M, 4.6, Math.sin(((th - th0) / (TAU - 2 * th0)) * Math.PI));
+  const leafW = (th) => lerp(m.collarPt, 4.6, Math.sin(((th - th0) / (TAU - 2 * th0)) * Math.PI));
   const bodyPt = (th, y) => deform([secA(y) * Math.sin(th), y, czAt(y) + secB(y) * Math.cos(th)]);
   const walk = (th, w) => {
     let y = K, p = bodyPt(th, y), dist = 0;
@@ -227,9 +246,9 @@ export function buildShirt(m, opts = {}) {
   for (let i = 0; i <= 80; i++) {
     const th = lerp(th0, TAU - th0, i / 80);
     const endW = Math.max(0, 1 - Math.min(th - th0, TAU - th0 - th) / 0.8); // 1 at the collar fronts
-    inner.push(standTop(th, m.N + 0.2));
+    inner.push(standTop(th, m.stand + 0.2));
     const side = th < Math.PI ? 1 : -1;
-    const p = walk(th + side * endW * 0.55, leafW(th) + endW * 2.2);
+    const p = walk(th + side * endW * 0.55, Math.max(0.8, leafW(th) - m.stand + 0.4) + endW * 2.6);
     const o = new THREE.Vector3(p[0], 0, p[2] - czAt(p[1])).normalize();
     outer.push([p[0] + o.x * 0.9, p[1] + 0.2, p[2] + o.z * 0.9]);
   }
@@ -248,30 +267,30 @@ export function buildShirt(m, opts = {}) {
   G.add(Object.assign(new THREE.Mesh(lg, fabric), { name: 'collar' }));
   G.add(tubeLine(rows[4], 0.07, seamMat, 160)); G.add(tubeLine(rows[0], 0.06, seamMat, 160));
 
-  G.userData = { height: K + m.N + 1, width: I2 * 2 };
+  G.userData = { height: K + m.stand + 1, width: I2 * 2 };
   return G;
 }
 
 // ---------------------------------------------------------------- TROUSERS
 export function buildPants(m, opts = {}) {
-  const tex = pinstripeTexture();
+  const tex = opts.pinstripe === false ? linenTexture(opts.color || '#cdbfa3') : pinstripeTexture();
   tex.repeat.set(1 / 5.2, 1); // one tile (4 stripes) per 5.2 cm → 1.3 cm stripe spacing
   const fabric = new THREE.MeshStandardMaterial({ map: tex, roughness: 0.8, side: THREE.DoubleSide, name: 'pinstripe_suiting' });
   const fabricWB = new THREE.MeshStandardMaterial({ map: tex, roughness: 0.8, side: THREE.DoubleSide, name: 'waistband' });
-  const seamMat = new THREE.MeshStandardMaterial({ color: 0x3a4766, roughness: 0.9, name: 'seam' });
+  const seamMat = new THREE.MeshStandardMaterial({ color: opts.seam ?? 0x3a4766, roughness: 0.9, name: 'seam' });
   const creaseMat = new THREE.MeshStandardMaterial({ color: 0x2c3858, roughness: 0.6, name: 'crease' });
-  const btnMat = new THREE.MeshStandardMaterial({ color: 0x151b2b, roughness: 0.3, name: 'button' });
-  const rimMat = new THREE.MeshStandardMaterial({ color: 0x40496a, roughness: 0.4, name: 'button_rim' });
+  const btnMat = new THREE.MeshStandardMaterial({ color: opts.button ?? 0x151b2b, roughness: 0.3, name: 'button' });
+  const rimMat = new THREE.MeshStandardMaterial({ color: opts.rim ?? 0x40496a, roughness: 0.4, name: 'button_rim' });
   const G = new THREE.Group(); G.name = 'trousers';
 
-  const top = m.E, yc = m.D, WB = m.J, hipY = top - 18, kneeY = yc - 33;
-  const [aWa, bWa] = axes(m.A, 0.74), [aHi, bHi] = axes(m.I, 0.74);
+  const top = m.outseam, yc = m.inseam, WB = m.wb, hipY = top - (opts.hipDrop ?? 18), kneeY = yc - (opts.kneeDrop ?? 33);
+  const [aWa, bWa] = axes(m.waist, 0.74), [aHi, bHi] = axes(m.hip, 0.74);
   const tilt = 1.6; // back waist higher than front
   const tA = (y) => keyed([[yc - 2, aHi * 0.98], [hipY, aHi], [top, aWa]], y);
   const tB = (y) => keyed([[yc - 2, bHi * 0.95], [hipY, bHi], [top, bWa]], y);
   const tZ = (y) => keyed([[yc, -1.2], [hipY, -1.5], [top, -0.8]], y);
   const legR = (y) => keyed([[0, 1.05], [kneeY, 1.1], [yc, 1.25]], y);
-  const legC = (y) => keyed([[0, m.H], [kneeY, m.G], [yc - 2.5, m.F], [yc + 2, m.F]], y);
+  const legC = (y) => keyed([[0, m.leg], [kneeY, m.knee], [yc - 2.5, m.thigh], [yc + 2, m.thigh]], y);
   const legX = (y, aL) => keyed([[0, aL + 3.0], [kneeY, aL + 1.4], [yc, aL]], y);
   const Nout = 56, Nin = 24;
   const ys = []; for (let y = 0; y <= top - 0.0001; y += 0.75) ys.push(y); ys.push(top);
@@ -323,6 +342,13 @@ export function buildPants(m, opts = {}) {
   // waistband button (CF, slightly to wearer's left overlap)
   const wb = button(0.9, btnMat, rimMat); const wbz = tZ(top - WB / 2) + tB(top - WB / 2) + 0.5; wb.position.set(-1.6, top - WB / 2 - tilt + 0.1, wbz); G.add(wb);
 
+  if (opts.elastic !== false) { // hidden elastic at the back sides of the waistband: gathers
+    for (const sgn of [-1, 1]) for (let th = Math.PI / 2 + 0.12; th <= Math.PI - 0.9; th += 0.075) {
+      const a2 = Math.PI + sgn * (Math.PI - th), pts = [];
+      for (const h of [0.5, WB / 2, WB - 0.5]) { const y = top - WB + h, x = (tA(y) + 0.5) * Math.sin(a2), z = tZ(y) + (tB(y) + 0.5) * Math.cos(a2); pts.push([x, y + waistDY(z, y), z]); }
+      G.add(tubeLine(pts, 0.05, seamMat, 6));
+    }
+  }
   // belt loops: CB, 2 back, 2 front
   const loopAng = [Math.PI, Math.PI - 0.75, Math.PI + 0.75, 0.62, -0.62];
   for (const th of loopAng) {
@@ -347,7 +373,7 @@ export function buildPants(m, opts = {}) {
         const cx = y <= yc ? legX(y, aL) : lerp(legX(yc, aL), tA(y) * 0.5, smooth((y - yc) / (top - WB - yc)));
         const p = surf(s * cx, y, front); if (p) { p[2] += front ? 0.05 : -0.05; cr.push(p); }
       }
-      G.add(tubeLine(cr, 0.09, creaseMat, 120));
+      if (opts.crease !== false) G.add(tubeLine(cr, 0.09, creaseMat, 120));
     }
     // side seam
     const sd = [];
@@ -358,14 +384,65 @@ export function buildPants(m, opts = {}) {
     }
     G.add(tubeLine(sd, 0.06, seamMat, 120));
     // back welt pocket + dart
+    if (opts.welt !== false) {
     const py = top - WB - 6.5, px = s * aWa * 0.5;
     const pw = [];
-    for (let dx = -m.N / 2; dx <= m.N / 2 + 1e-6; dx += 1) pw.push(surf(px + dx, py, false));
+    for (let dx = -(opts.weltW ?? 13) / 2; dx <= (opts.weltW ?? 13) / 2 + 1e-6; dx += 1) pw.push(surf(px + dx, py, false));
     const valid = pw.filter(Boolean);
     const wsec = valid.map((p) => [[p[0], p[1] + 0.5, p[2] - 0.12], [p[0], p[1] - 0.5, p[2] - 0.12], [p[0], p[1] - 0.5, p[2] + 0.1], [p[0], p[1] + 0.5, p[2] + 0.1]]);
     G.add(Object.assign(new THREE.Mesh(loft(wsec), new THREE.MeshStandardMaterial({ color: 0x0f1527, roughness: 0.7, side: THREE.DoubleSide })), { name: 'welt_pocket' }));
     const dt = [surf(px, top - WB, false), surf(px, py + 1.5, false)].filter(Boolean);
     G.add(tubeLine(dt, 0.07, seamMat, 8));
+    }
+    if (opts.sidePocket) { // slant side pocket on the front
+      const sp2 = []; const n = 10, yT = top - WB - 0.3, len = m.pocket ?? 17;
+      for (let q = 0; q <= n; q++) { const y = yT - (q / n) * len * 0.95; const x = s * lerp(tA(yT) * 0.62, tA(y) * 0.985, (q / n) ** 0.8); const p = surf(x, y, true); if (p) sp2.push(p); }
+      G.add(tubeLine(sp2, 0.07, seamMat, 40));
+    }
+  }
+  if (opts.ankleTab) {
+  // ---- ankle button tab (cinch instead of elastic): tab sewn into outseam, buttons onto back leg
+  const tabMat = new THREE.MeshStandardMaterial({ map: tex, roughness: 0.8, side: THREE.DoubleSide, name: 'ankle_tab' });
+  const along = (s, y, dist) => { // walk from the outseam toward the back along the hem ring
+    const secs = legRings[s]; const ring = secs[Math.min(secs.length - 1, Math.round(y / 0.75))];
+    let i0 = 0; for (let i = 0; i < ring.length; i++) if (s * ring[i][0] > s * ring[i0][0]) i0 = i;
+    let acc = 0, i = i0;
+    while (acc < dist) { const j = (i - 1 + ring.length) % ring.length; acc += Math.hypot(ring[i][0] - ring[j][0], ring[i][2] - ring[j][2]); i = j; }
+    const p = ring[i], q = ring[(i + 1) % ring.length];
+    const tx = p[0] - q[0], tz = p[2] - q[2], l = Math.hypot(tx, tz) || 1;
+    return { p: [p[0], y, p[2]], n: [-s * tz / l * -1, 0, -s * -tx / l * -1].map((v) => v) , t: [tx / l, 0, tz / l] };
+  };
+  const tabY = m.Q_y ?? 3, tabL = m.TL ?? 6, tabW = 2.5, btnDist = m.BD ?? 18;
+  for (const s of [-1, 1]) {
+    const rows = [];
+    for (let d = 0; d <= tabL + 1e-6; d += 0.5) {
+      const a = along(s, tabY, d), c = new THREE.Vector3(...a.p);
+      const out = new THREE.Vector3(a.p[0] - s * 0.0, 0, 0); // outward = away from leg centre
+      const ring = legRings[s][Math.round(tabY / 0.75)];
+      const cx = ring.reduce((acc, p) => acc + p[0], 0) / ring.length, cz = ring.reduce((acc, p) => acc + p[2], 0) / ring.length;
+      const o = new THREE.Vector3(a.p[0] - cx, 0, a.p[2] - cz).normalize().multiplyScalar(0.35);
+      const top = c.clone().add(o).add(new THREE.Vector3(0, tabW / 2, 0)), bot = c.clone().add(o).add(new THREE.Vector3(0, -tabW / 2, 0));
+      rows.push([[top.x, top.y, top.z], [bot.x, bot.y, bot.z]]);
+    }
+    const pos = [], idx = [];
+    rows.forEach(([t, b]) => pos.push(...t, ...b));
+    for (let k = 0; k < rows.length - 1; k++) { const a = 2 * k; idx.push(a, a + 1, a + 2, a + 1, a + 3, a + 2); }
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx); g.computeVertexNormals();
+    const uvs = []; rows.forEach((_, k) => uvs.push(k * 0.5 / 5.2, 0, k * 0.5 / 5.2, 0.05)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2));
+    G.add(Object.assign(new THREE.Mesh(g, tabMat), { name: 'ankle_tab' }));
+    G.add(tubeLine(rows.map(([t]) => [t[0], t[1] - 0.25, t[2]]), 0.045, seamMat, 30));
+    G.add(tubeLine(rows.map(([, b]) => [b[0], b[1] + 0.25, b[2]]), 0.045, seamMat, 30));
+    // parking button under the tab end + cinch button further round the back leg
+    for (const [dist, off] of [[tabL - 1.2, 0.75], [btnDist, 0.35]]) {
+      const a = along(s, tabY, dist);
+      const ring = legRings[s][Math.round(tabY / 0.75)];
+      const cx = ring.reduce((acc, p) => acc + p[0], 0) / ring.length, cz = ring.reduce((acc, p) => acc + p[2], 0) / ring.length;
+      const o = new THREE.Vector3(a.p[0] - cx, 0, a.p[2] - cz).normalize();
+      const b = button(0.75, btnMat, rimMat);
+      b.position.set(a.p[0] + o.x * off, a.p[1], a.p[2] + o.z * off);
+      b.lookAt(b.position.clone().add(o)); G.add(b);
+    }
+  }
   }
   G.userData = { height: top + 2, width: 60 };
   return G;

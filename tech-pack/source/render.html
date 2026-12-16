@@ -6,7 +6,7 @@ import * as THREE from 'three';
 import { GLTFExporter } from 'three/addons/exporters/GLTFExporter.js';
 import { OBJExporter } from 'three/addons/exporters/OBJExporter.js';
 import { buildShirt, buildPants, dimLine, axes } from '/model.js';
-import { SHIRT, PANTS, SIZES, graded } from '/specs.js';
+import { STYLES, graded } from '/specs.js';
 
 const W = 1200, H = 1500;
 const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true, alpha: false });
@@ -41,65 +41,104 @@ async function glb(obj) {
   let s = ''; const u = new Uint8Array(buf); for (let i = 0; i < u.length; i += 0x8000) s += String.fromCharCode.apply(null, u.subarray(i, i + 0x8000));
   return btoa(s);
 }
-function shirtDims(m) {
-  const g = new THREE.Group(), z = 30;
-  const D = m.D, K = m.K, shY = K - 4.5;
-  g.add(dimLine([-m.A / 4 - 4, D - 1, z], [m.A / 4 + 4, D - 1, z], 'A'));
-  g.add(dimLine([-m.B / 4 - 3, 13, z], [m.B / 4 + 3, 13, z], 'B'));
-  g.add(dimLine([-m.C / 4 - 4, 0, z], [m.C / 4 + 4, 0, z], 'C'));
-  g.add(dimLine([m.A / 4 + 6, 0, z], [m.A / 4 + 6, D, z], 'D'));
-  g.add(dimLine([-m.I / 2, shY + 1, z], [m.I / 2, shY + 1, z], 'I'));
-  // sleeve dims on wearer's right sleeve (image left), same geometry as model.js
-  const al = 22 * Math.PI / 180, d = [-Math.sin(al), -Math.cos(al)], nu = [-Math.cos(al), Math.sin(al)];
-  const [aB] = axes(m.G, 0.85), [aCf] = axes(m.H + 0.6, 0.8), L = 9 + m.F;
-  const st = [-(m.I / 2 - 0.6) - nu[0] * aB * 1.12, shY - nu[1] * aB * 1.12];
-  const c = (t) => [st[0] + d[0] * t, st[1] + d[1] * t];
+
+const OPTS = {
+  wshirt: { color: 0xf1ece0, princess: false, bustDart: true, backDarts: true },
+  mshirt: { color: 0xdfe7ee, princess: false, bustDart: false, backDarts: false, armhole: 31, slope: 5, capH: 13, frontShorter: 9, sideLift: 6, buttons: 7, armAngle: 24 },
+  wpants: { ankleTab: false, elastic: true },
+  mpants: { ankleTab: false, elastic: true, pinstripe: false, color: '#c9b998', seam: 0x8f8266, button: 0x5a4a35, rim: 0x7a6a52, crease: false, welt: true, sidePocket: true, hipDrop: 20, kneeDrop: 32 },
+};
+const build = (key, m) => (STYLES[key].kind === 'shirt' ? buildShirt : buildPants)(m, OPTS[key]);
+const code = (key) => Object.fromEntries(STYLES[key].poms.map((p) => [p[1], p[0]]));
+
+function shirtDims(key, m) {
+  const g = new THREE.Group(), z = 34, o = OPTS[key], c = code(key);
+  const K = m.cb, D = m.side ?? (K - (o.armhole ?? 27)), shY = K - (o.slope ?? 4.5), wY = D * 0.38, capH = o.capH ?? 9;
+  g.add(dimLine([-m.chest / 4 - 4, D - 1, z], [m.chest / 4 + 4, D - 1, z], c.chest));
+  g.add(dimLine([-m.waist / 4 - 3, wY, z], [m.waist / 4 + 3, wY, z], c.waist));
+  g.add(dimLine([-m.hem / 4 - 4, -1.5, z], [m.hem / 4 + 4, -1.5, z], c.hem));
+  if (c.side) g.add(dimLine([m.chest / 4 + 6, 0, z], [m.chest / 4 + 6, D, z], c.side));
+  if (c.frontLen) g.add(dimLine([5, o.frontShorter ?? 0, z], [5, K - 6, z], c.frontLen));
+  g.add(dimLine([-m.shoulder / 2, shY + 1.5, z], [m.shoulder / 2, shY + 1.5, z], c.shoulder));
+  const al = (o.armAngle ?? 22) * Math.PI / 180, d = [-Math.sin(al), -Math.cos(al)], nu = [-Math.cos(al), Math.sin(al)];
+  const [aB] = axes(m.bicep, 0.85), [aCf] = axes(m.cuff + 0.6, 0.8), L = capH + m.sleeveIn;
+  const st = [-(m.shoulder / 2 - 0.6) - nu[0] * aB * 1.12, shY - nu[1] * aB * 1.12];
+  const cc = (t) => [st[0] + d[0] * t, st[1] + d[1] * t];
   const P = (p, k) => [p[0] + nu[0] * k, p[1] + nu[1] * k, z];
-  g.add(dimLine([-m.I / 2 + nu[0] * 1.5, shY + nu[1] * 1.5, z], P(c(L), aCf + 1.5), 'E'));
-  g.add(dimLine(P(c(13), -aB - 1.2), P(c(L), -aCf - 1.2), 'F'));
-  g.add(dimLine(P(c(16), aB * 0.95), P(c(16), -aB * 0.95), 'G'));
-  g.add(dimLine(P(c(L - m.L / 2), aCf), P(c(L - m.L / 2), -aCf), 'H'));
+  g.add(dimLine([-m.shoulder / 2 + nu[0] * 1.5, shY + nu[1] * 1.5, z], P(cc(L), aCf + 1.5), c.sleeveOut));
+  g.add(dimLine(P(cc(capH + 4), -aB - 1.2), P(cc(L), -aCf - 1.2), c.sleeveIn));
+  g.add(dimLine(P(cc(capH + 7), aB * 0.95), P(cc(capH + 7), -aB * 0.95), c.bicep));
+  g.add(dimLine(P(cc(L - m.cuffH / 2), aCf), P(cc(L - m.cuffH / 2), -aCf), c.cuff));
   return g;
 }
-function pantsDims(m) {
-  const g = new THREE.Group(), z = 30, top = m.E, yc = m.D;
-  g.add(dimLine([-m.A / 4 - 3, top + 1.5, z], [m.A / 4 + 3, top + 1.5, z], 'A'));
-  g.add(dimLine([-m.I / 4 - 3, top - 18, z], [m.I / 4 + 3, top - 18, z], 'I'));
-  g.add(dimLine([0.6, top - 1.5, z], [0.6, yc, z], 'B'));
-  g.add(dimLine([-34, 0, z], [-34, top, z], 'E'));
-  g.add(dimLine([-3, yc - 1, z], [-11, 0.5, z], 'D'));
-  g.add(dimLine([1, yc - 2.5, z], [23, yc - 2.5, z], 'F'));
-  g.add(dimLine([2, yc - 33, z], [22, yc - 33, z], 'G'));
-  g.add(dimLine([3, 0.8, z], [24, 0.8, z], 'H'));
+function shirtDimsBack(key, m) {
+  const g = new THREE.Group(), c = code(key);
+  g.add(dimLine([0, 0, -34], [0, m.cb, -34], c.cb));
   return g;
 }
+function pantsDims(key, m) {
+  const g = new THREE.Group(), z = 30, top = m.outseam, yc = m.inseam, o = OPTS[key], c = code(key);
+  const lx = m.thigh / 4 + 1.5;
+  g.add(dimLine([-m.waist / 4 - 3, top + 1.5, z], [m.waist / 4 + 3, top + 1.5, z], c.waist));
+  g.add(dimLine([-m.hip / 4 - 3, top - (o.hipDrop ?? 18), z], [m.hip / 4 + 3, top - (o.hipDrop ?? 18), z], c.hip));
+  g.add(dimLine([0.6, top - 1.5, z], [0.6, yc, z], c.frontRise));
+  g.add(dimLine([-m.hip / 4 - 9, 0, z], [-m.hip / 4 - 9, top, z], c.outseam));
+  g.add(dimLine([-3, yc - 1, z], [-m.leg / 4 - 2.5, 0.5, z], c.inseam));
+  g.add(dimLine([1, yc - 2.5, z], [1 + m.thigh / 2.9, yc - 2.5, z], c.thigh));
+  g.add(dimLine([lx - m.knee / 5.4, yc - (o.kneeDrop ?? 33), z], [lx + m.knee / 5.4, yc - (o.kneeDrop ?? 33), z], c.knee));
+  g.add(dimLine([lx - m.leg / 5.4 + 1.5, 0.8, z], [lx + m.leg / 5.4 + 1.5, 0.8, z], c.leg));
+  return g;
+}
+const META = {};
+function wide(row, w, h, pad = 1.1, name) {
+  renderer.setSize(w, h);
+  const sc = scene(row), bb = bbox(row), c = bb.getCenter(new THREE.Vector3()), sz = bb.getSize(new THREE.Vector3());
+  const sp = Math.max(sz.y * pad, sz.x * 1.04 * h / w);
+  const cam = new THREE.OrthographicCamera(-sp * w / h / 2, sp * w / h / 2, sp / 2, -sp / 2, 1, 2000); cam.position.set(c.x, c.y, 500); cam.lookAt(c); renderer.render(sc, cam);
+  if (name) META[name] = row.children.map((o) => (o.position.x + row.position.x - c.x) / (sp * w / h) + 0.5);
+  const u = renderer.domElement.toDataURL('image/png'); renderer.setSize(W, H); return u;
+}
+function rowOf(objs, step) { const row = new THREE.Group(); objs.forEach((o, i) => { o.position.x = (i - (objs.length - 1) / 2) * step; row.add(o); }); return row; }
 window.run = async (what) => {
   const out = {};
-  const views = ['front', 'back', 'left', 'right', 'q_front', 'q_back'];
-  const specs = { shirt: [SHIRT, buildShirt, shirtDims], pants: [PANTS, buildPants, pantsDims] };
-  for (const key of Object.keys(specs)) {
-    const [spec, build, dims] = specs[key];
-    const m = graded(spec, spec.base);
-    const obj = build(m);
+  const views = ['front', 'back', 'left', 'q_front', 'q_back'];
+  for (const key of Object.keys(STYLES)) {
+    const spec = STYLES[key], shirt = spec.kind === 'shirt';
+    const m = graded(spec, spec.base), obj = build(key, m);
     for (const v of views) out[`${key}_${v}`] = shot(obj, v);
-    out[`${key}_measure`] = shot(obj, 'front', dims(m));
-    if (key === 'pants') { const g = new THREE.Group(), x = 30, top = m.E, yc = m.D;
-      g.add(dimLine([x, top - 1, -17], [x, yc, -3], 'C')); g.add(dimLine([x, top - 3, 14], [x, yc, 3], 'B'));
-      out['pants_measure_side'] = shot(obj, 'left', g); }
+    out[`${key}_measure`] = shot(obj, 'front', (shirt ? shirtDims : pantsDims)(key, m));
+    if (shirt) out[`${key}_measure_back`] = shot(obj, 'back', shirtDimsBack(key, m));
+    else {
+      const g = new THREE.Group(), x = 34, top = m.outseam, yc = m.inseam, c = code(key);
+      g.add(dimLine([x, top - 1, -17], [x, yc, -3], c.backRise)); g.add(dimLine([x, top - 3, 14], [x, yc, 3], c.frontRise));
+      out[`${key}_measure_side`] = shot(obj, 'left', g);
+      // close-up: back waistband with hidden elastic gathers
+      renderer.setSize(1400, 800);
+      const sc = scene(obj), ct = new THREE.Vector3(0, top - 9, 0);
+      const cam = new THREE.OrthographicCamera(-28, 28, 16, -16, 1, 2000); cam.position.set(-70, top + 60, -400); cam.lookAt(ct);
+      renderer.render(sc, cam); out[`${key}_waist_back`] = renderer.domElement.toDataURL('image/png'); renderer.setSize(W, H);
+      // full length vs. hem buttoned up inside (shortened)
+      const sh = build(key, { ...m, outseam: m.outseam - m.shorten, inseam: m.inseam - m.shorten });
+      sh.position.y = m.shorten;
+      out[`${key}_shorten`] = wide(rowOf([build(key, m), sh], shirt ? 0 : 70), 1500, 1300, 1.2, `${key}_shorten`);
+    }
     if (what !== 'quick') {
-      for (const s of SIZES) out[`${key}_${s}.glb`] = await glb(build(graded(spec, s)));
-      out[`${key}_${spec.base}.obj`] = btoa(unescape(encodeURIComponent(new OBJExporter().parse(obj))));
-      // size line-up (same scale)
-      const row = new THREE.Group(); let x = 0;
-      SIZES.forEach((s) => { const o = build(graded(spec, s)); o.position.x = x; row.add(o); x += key === 'shirt' ? 95 : 62; });
-      row.position.x = -x / 2 + (key === 'shirt' ? 47 : 31);
-      const save = [W, H]; renderer.setSize(2400, 900);
-      out[`${key}_sizes`] = (() => { const sc = scene(row); const bb = bbox(row), c = bb.getCenter(new THREE.Vector3()), sz = bb.getSize(new THREE.Vector3());
-        const sp = Math.max(sz.y * 1.12, sz.x * 1.04 * 900 / 2400);
-        const cam = new THREE.OrthographicCamera(-sp * 2400 / 900 / 2, sp * 2400 / 900 / 2, sp / 2, -sp / 2, 1, 2000); cam.position.set(c.x, c.y, 500); cam.lookAt(c); renderer.render(sc, cam); return renderer.domElement.toDataURL('image/png'); })();
-      renderer.setSize(...save);
+      for (const s of spec.sizes) out[`${spec.style}_${s}.glb`] = await glb(build(key, graded(spec, s)));
+      out[`${spec.style}_${spec.base}.obj`] = btoa(unescape(encodeURIComponent(new OBJExporter().parse(obj))));
+      out[`${key}_sizes`] = wide(rowOf(spec.sizes.map((s) => build(key, graded(spec, s))), shirt ? (spec.gender === 'M' ? 150 : 100) : 66), 2400, 900, 1.3, `${key}_sizes`);
     }
   }
+  // women vs men, same scale, same size label
+  for (const [k, a, b, size, step] of [['cmp_pants', 'wpants', 'mpants', 'L', 80], ['cmp_shirt', 'wshirt', 'mshirt', 'M', 150]]) {
+    for (const v of ['front', 'back']) {
+      const objs = [build(a, graded(STYLES[a], size)), build(b, graded(STYLES[b], size))];
+      if (v === 'back') objs.forEach((o) => { o.rotation.y = Math.PI; });
+      // align tops for trousers (waist level), hems for shirts stay on ground
+      if (k === 'cmp_pants') { const ta = graded(STYLES[a], size).outseam, tb = graded(STYLES[b], size).outseam; objs[1].position.y = ta - tb; }
+      out[`${k}_${v}`] = wide(rowOf(objs, step), 1700, 1300, 1.18, `${k}_${v}`);
+    }
+  }
+  out['meta.json'] = btoa(JSON.stringify(META));
   return out;
 };
 window.ready = true;
