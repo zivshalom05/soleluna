@@ -8,7 +8,12 @@ _cache={}
 def font(name,wght):
     k=(name,wght)
     if k not in _cache:
-        f=TTFont(F+name); _cache[k]=instantiateVariableFont(f,{'wght':wght},inplace=False) if 'fvar' in f else f
+        f=TTFont(F+name)
+        if 'fvar' in f:
+            ax={'wght':wght}
+            if any(a.axisTag=='opsz' for a in f['fvar'].axes): ax['opsz']=96
+            f=instantiateVariableFont(f,ax,inplace=False)
+        _cache[k]=f
     return _cache[k]
 def text_path(txt,name,wght,size,x=0,y=0,track=0.0,anchor='start',kern=None):
     """returns (svg path d, width). y is baseline. track in em."""
@@ -28,3 +33,7 @@ def text_path(txt,name,wght,size,x=0,y=0,track=0.0,anchor='start',kern=None):
 def glyph_bounds(ch,name,wght):
     f=font(name,wght); gs=f.getGlyphSet(); n=f.getBestCmap()[ord(ch)]
     bp=BoundsPen(gs); gs[n].draw(bp); return bp.bounds, f['head'].unitsPerEm
+def path_bounds(txt,name,wght,size,x=0,y=0):
+    from fontTools.pens.boundsPen import BoundsPen
+    f=font(name,wght); gs=f.getGlyphSet(); n=f.getBestCmap()[ord(txt)]; s=size/f['head'].unitsPerEm
+    bp=BoundsPen(gs); gs[n].draw(TransformPen(bp,(s,0,0,-s,x,y))); return bp.bounds

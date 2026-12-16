@@ -1,28 +1,32 @@
 import json,sys
-from build import MD,MB,word_parts,symbol_at,NAVY,BONE,CAMEL,CAP
+from build2 import mono_box, seal, badge, N as NAVY, B as BONE, C as CAMEL
+from mono3 import ring
+import itertools
+_u=itertools.count()
 R='/home/user/soleluna/brand/logo/svg/'
 import re
 def f(n): return re.sub(r' width="[\d.]+" height="[\d.]+"',' width="100%"',open(R+n).read(),count=1)
 def sym(fill,cls='',style=''):
-    x0,y0,x1,y1=MB; return f'<svg class="{cls}" style="{style}" viewBox="{x0} {y0} {x1-x0} {y1-y0}"><path fill="{fill}" d="{MD}"/></svg>'
+    return f'<svg class="{cls}" style="{style}" viewBox="0 0 300 300">{mono_box(fill,"k"+str(next(_u)))}</svg>'
+def sealsvg(fill,style=''): return f'<svg style="{style}" viewBox="0 0 300 300">{seal(fill,"q"+str(next(_u)))}</svg>'
+def badgesvg(fill,style=''): return f'<svg style="{style}" viewBox="0 0 400 400">{badge(fill,"r"+str(next(_u)))}</svg>'
 IMG='../../img/'   # relative from brand/brand-book.html? brand/ -> ../img
 IMG='../img/'
 PAPER='#F3ECDC'; INK='#141A24'; CLAY='#6E5742'; TAUPE='#C8B596'
-yi=100-23/2; by=yi+14
-construction=f'''<svg viewBox="20 40 160 140" class="constr">
-<g fill="none" stroke="{CAMEL}" stroke-width=".45" stroke-dasharray="2 1.5">
-<circle cx="100" cy="100" r="64"/><circle cx="100" cy="77" r="64"/><circle cx="100" cy="{by}" r="39"/>
-<line x1="20" y1="{by}" x2="180" y2="{by}"/><line x1="100" y1="30" x2="100" y2="175"/><line x1="20" y1="{yi}" x2="180" y2="{yi}"/></g>
-<path fill="{NAVY}" fill-opacity=".9" d="{MD}"/>
-<g fill="{CAMEL}"><circle cx="100" cy="100" r="1.3"/><circle cx="100" cy="77" r="1.3"/><circle cx="100" cy="{by}" r="1.3"/></g>
-<g font-family="Jost" font-size="4.2" fill="{CAMEL}" letter-spacing=".4"><text x="22" y="{by-2}">HORIZON</text><text x="22" y="{yi-2}">MOON TIPS</text><text x="104" y="99">C1 · R64</text><text x="104" y="75">C2 · R64</text><text x="22" y="60">SUN · R39</text></g></svg>'''
+construction=f'''<svg viewBox="-20 -20 340 340" class="constr">
+<g fill="none" stroke="{CAMEL}" stroke-width=".8" stroke-dasharray="3 2.5">
+<circle cx="150" cy="150" r="149.5"/><circle cx="150" cy="143.85" r="137.15"/>
+<line x1="-20" y1="108" x2="320" y2="108"/><line x1="-20" y1="186" x2="320" y2="186"/></g>
+{seal(NAVY,"cons")}
+<g font-family="Jost" font-size="8" fill="{CAMEL}" letter-spacing=".6"><text x="-16" y="104">L OVER S</text><text x="-16" y="146">S OVER L</text><text x="-16" y="200">L OVER S</text>
+<text x="210" y="-6">MOON · OFFSET RING</text></g></svg>'''
 tee='M120,22 C150,44 250,44 280,22 L372,58 L402,150 L344,172 L332,140 L334,432 L66,432 L68,140 L56,172 L-2,150 L28,58 Z'
 def teesvg(color,inner):
     return f'''<svg viewBox="-10 0 420 450" class="tee"><defs><linearGradient id="tg{color[1:]}" x1="0" x2="1"><stop offset="0" stop-color="#000" stop-opacity=".07"/><stop offset=".5" stop-color="#fff" stop-opacity=".05"/><stop offset="1" stop-color="#000" stop-opacity=".08"/></linearGradient></defs>
 <path d="{tee}" fill="{color}"/><path d="{tee}" fill="url(#tg{color[1:]})"/><path d="M150,26 Q200,66 250,26" fill="none" stroke="#000" stroke-opacity=".12" stroke-width="4"/>
 <path d="M68,140 L56,172 M332,140 L344,172" stroke="#000" stroke-opacity=".1" stroke-width="2"/>{inner}</svg>'''
-def mark_at(x,y,h,fill): s,_=symbol_at(x,y,h,fill); return s
-def emb(fill): return f'<svg class="emb" viewBox="{MB[0]} {MB[1]} {MB[2]-MB[0]} {MB[3]-MB[1]}"><path fill="{fill}" d="{MD}"/></svg>'
+def mark_at(x,y,h,fill): return f'<g transform="translate({x-h/2},{y-h/2}) scale({h/300})">{mono_box(fill,"t"+str(next(_u)))}</g>'
+def emb(fill): return f'<svg class="emb" viewBox="0 0 300 300">{mono_box(fill,"e"+str(next(_u)))}</svg>'
 wm_bone=f('soleluna-wordmark-bone.svg'); wm_navy=f('soleluna-wordmark-navy.svg')
 pri_navy=f('soleluna-primary-navy.svg'); pri_bone=f('soleluna-primary-bone.svg')
 hor_navy=f('soleluna-horizontal-navy.svg'); hor_bone=f('soleluna-horizontal-bone.svg')
@@ -31,12 +35,12 @@ hor_mono=f('soleluna-horizontal-navy-mono.svg')
 def sw(name,hexv,rgb,role,dark=False,extra=''):
     return f'<div class="sw" style="background:{hexv};color:{"#EAE0CE" if dark else "#141A24"}"><b>{name}</b><span>{role}</span><code>{hexv}<br>RGB {rgb}{extra}</code></div>'
 html=f'''<!DOCTYPE html><html lang="he" dir="rtl"><head><meta charset="utf-8"><title>sole&amp;luna — ספר מותג</title>
-<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Assistant:wght@300;400;600&family=Cormorant+Garamond:ital,wght@0,500;1,500&family=Frank+Ruhl+Libre:wght@400;500&family=Jost:wght@400;500&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Assistant:wght@300;400;600&family=Playfair+Display:ital,wght@0,500;1,500&family=Frank+Ruhl+Libre:wght@400;500&family=Jost:wght@400;500&display=swap" rel="stylesheet">
 <style>
 @font-face{{font-family:Assistant;src:url(file:///tmp/claude-0/s/142778881203/scratchpad/fonts/Assistant-VF.ttf)}}
 @font-face{{font-family:Jost;src:url(file:///tmp/claude-0/s/142778881203/scratchpad/fonts/Jost-VF.ttf)}}
-@font-face{{font-family:"Cormorant Garamond";src:url(file:///tmp/claude-0/s/142778881203/scratchpad/fonts/CormorantGaramond-VF.ttf)}}
-@font-face{{font-family:"Cormorant Garamond";font-style:italic;src:url(file:///tmp/claude-0/s/142778881203/scratchpad/fonts/CormorantGaramond-Italic-VF.ttf)}}
+@font-face{{font-family:"Playfair Display";src:url(file:///tmp/claude-0/s/142778881203/scratchpad/fonts/PlayfairDisplay-VF.ttf)}}
+@font-face{{font-family:"Playfair Display";font-style:italic;src:url(file:///tmp/claude-0/s/142778881203/scratchpad/fonts/PlayfairDisplay-Italic-VF.ttf)}}
 @font-face{{font-family:"Frank Ruhl Libre";src:url(file:///tmp/claude-0/s/142778881203/scratchpad/fonts/FrankRuhlLibre-VF.ttf)}}
 @page{{size:1600px 1000px;margin:0}}
 *{{box-sizing:border-box;margin:0;padding:0}}
@@ -72,33 +76,39 @@ svg{{display:block}}
   <div class="folio" style="color:{BONE}"><span>Brand Identity · 2026</span><span>sole &amp; luna</span><span>ספר מותג · גרסה 1.0</span></div>
 </section>
 
-<!-- 2 CONCEPT -->
+<!-- 2 REFERENCES -->
+<section class="pg">
+ <div class="eyebrow">01 — References</div><h1>ללמוד מהבתים הגדולים.</h1>
+ <p style="max-width:900px">לא מעתיקים — לומדים את העקרונות. מותגי ה-Quiet Luxury שמובילים את הקטגוריה של פשתן וריזורט בנויים על שלוש שכבות זהות:</p>
+ <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:40px;margin-top:56px">
+  <div style="border-top:1px solid {NAVY};padding-top:26px"><div style="font-family:'Playfair Display';font-size:34px;letter-spacing:.14em;direction:ltr;text-align:right">WORDMARK</div><div class="cap" style="margin:8px 0 18px">Loro Piana · The Row · Celine</div><p class="small">שם המותג באותיות סריף מדויקות, עם ריווח שכוונן ידנית בין כל זוג אותיות. השם הוא הלוגו — בלי אייקון מצויר.</p></div>
+  <div style="border-top:1px solid {NAVY};padding-top:26px"><div style="font-family:'Playfair Display';font-style:italic;font-size:34px;direction:ltr;text-align:right">Monogram</div><div class="cap" style="margin:8px 0 18px">Loewe · Fendi · Chanel</div><p class="small">ראשי תיבות שזורים זה בזה — הסמל שעובר לרקמה, לכפתורים, לתוויות ולאריזה. מזוהה בלי לקרוא מילה.</p></div>
+  <div style="border-top:1px solid {NAVY};padding-top:26px"><div style="font-family:Jost;font-size:22px;letter-spacing:.4em;direction:ltr;text-align:right;padding-top:10px">SEAL</div><div class="cap" style="margin:16px 0 18px">Casablanca · Vilebrequin · Ralph Lauren</div><p class="small">חותם עגול עם טקסט מסביב — לתגיות, מדבקות, חותמות שעווה והטבעה על אריזות.</p></div>
+ </div>
+ <div class="folio"><span>02</span><span>sole &amp; luna</span><span>References</span></div>
+</section>
+
 <section class="pg">
  <div class="grid2">
   <div style="padding-top:40px">
-   <div class="eyebrow">01 — The Concept</div>
-   <h1>רגע הדמדומים.</h1>
-   <p>sole היא השמש, luna היא הירח. יש רגע אחד ביום שבו שניהם בשמיים יחד — כשהשמש שוקעת אל קו האופק והירח כבר עולה לקראתה.</p>
-   <p style="margin-top:18px">זה הסמל: חצי שמש שנחה על האופק, אחוזה בחיבוק של סהר. זו גם השעה של המותג — סוף יום עבודה, תחילת ערב בריזורט. בגד אחד, מהמשרד ועד החוף.</p>
-   <div style="display:flex;gap:46px;margin-top:56px;align-items:flex-end">
-     <div><svg viewBox="0 0 100 60" width="110"><path d="M10,52 A40,40 0 0 1 90,52Z" fill="{NAVY}"/></svg><div class="cap">Sole · השמש</div></div>
-     <div><svg viewBox="0 0 100 60" width="110"><line x1="0" y1="30" x2="100" y2="30" stroke="{NAVY}" stroke-width="3"/></svg><div class="cap">Horizon · האופק</div></div>
-     <div><svg viewBox="0 0 100 60" width="110"><path d="M8,6 A44,44 0 1 0 92,6 A44,38 0 0 1 8,6Z" fill="{NAVY}" transform="translate(0,-2) scale(1,.95)"/></svg><div class="cap">Luna · הירח</div></div>
-   </div>
+   <div class="eyebrow">02 — The Concept</div>
+   <h1>הירח מחבק, הבד נשזר.</h1>
+   <p>S של sole (השמש) נטויה ונעה, L של luna (הירח) זקופה ויציבה. הן נשזרות זו בזו פעם מעל ופעם מתחת — בדיוק כמו חוטי שתי וערב באריג פשתן.</p>
+   <p style="margin-top:18px">סביבן טבעת סהר: שני מעגלים בהסטה, דקה כחוט בראש ומלאה בתחתית — הירח שמחבק את השמש, באותה ניגודיות עבה-דקה של אותיות ה-Didone בשם.</p>
   </div>
-  <div class="c" style="background:{BONE};margin:-90px 0 -90px -110px">{sym(NAVY,style="width:420px")}</div>
+  <div class="c" style="background:{BONE};margin:-90px 0 -90px -110px">{sealsvg(NAVY,"width:440px")}</div>
  </div>
- <div class="folio"><span>02</span><span>sole &amp; luna</span><span>Concept</span></div>
+ <div class="folio"><span>03</span><span>sole &amp; luna</span><span>Concept</span></div>
 </section>
 
 <!-- 3 LOGO SYSTEM -->
 <section class="pg" style="padding:0;display:grid;grid-template-columns:1.25fr 1fr;grid-template-rows:1fr 1fr">
   <div class="tile" style="grid-row:span 2;background:{PAPER}"><div style="width:560px">{pri_navy}</div><div class="cap">Primary · לוגו ראשי</div>
-   <div style="position:absolute;top:80px;right:100px"><div class="eyebrow">02 — Logo System</div></div></div>
+   <div style="position:absolute;top:80px;right:100px"><div class="eyebrow">03 — Logo System</div></div></div>
   <div class="tile" style="background:#fff"><div style="width:520px">{hor_navy}</div><div class="cap">Horizontal · אופקי — אתר, כותרות, חשבוניות</div></div>
   <div style="display:grid;grid-template-columns:1fr 1fr">
-    <div class="tile navy">{sym(BONE,style="width:150px")}<div class="cap">Symbol · סמל</div></div>
-    <div class="tile" style="background:{BONE}"><div style="width:280px">{wm_navy}</div><div class="cap">Wordmark</div></div>
+    <div class="tile navy">{sym(BONE,style="width:170px")}<div class="cap">Monogram · מונוגרמה</div></div>
+    <div class="tile" style="background:{BONE}">{badgesvg(NAVY,"width:230px")}<div class="cap">Seal · חותם</div></div>
   </div>
 </section>
 
@@ -106,16 +116,16 @@ svg{{display:block}}
 <section class="pg">
  <div class="grid2" style="grid-template-columns:1fr 1.2fr">
   <div>
-   <div class="eyebrow">03 — Construction &amp; Clear Space</div>
-   <h1>גאומטריה של שלושה מעגלים.</h1>
-   <p>הסהר נוצר משני מעגלים זהים (R64) בהסטה אנכית. השמש היא מעגל שלישי (R39) שנחתך בקו האופק. אין קו אחד שרירותי — לכן הסמל נשאר נקי בכל קנה מידה, מרקמה על כיס ועד שלט חנות.</p>
+   <div class="eyebrow">04 — Construction &amp; Clear Space</div>
+   <h1>שזירה, לא הדבקה.</h1>
+   <p>המונוגרמה מחולקת לשלוש רצועות: L מעל S, S מעל L, ושוב L מעל S — עם רווח חיתוך אחיד ביניהן. הטבעת היא שני מעגלים בהסטה אנכית. הכול נבנה בגאומטריה מדויקת, כך שהקובץ נקי ברקמה, בהטבעה ובחריטה.</p>
    <h2 style="margin-top:40px">מרחב נשימה</h2>
-   <p class="small">סביב הלוגו נשמר שטח ריק בגובה X — גובה חצי השמש. שום טקסט, קצה או גרפיקה לא נכנסים לתחום הזה.</p>
+   <p class="small">סביב הלוגו נשמר שטח ריק בגובה X — גובה האות L במונוגרמה. שום טקסט, קצה או גרפיקה לא נכנסים לתחום הזה.</p>
    <h2 style="margin-top:30px">גודל מינימלי</h2>
-   <p class="small">סמל: 6 מ״מ / 20px · לוגו אופקי: 30 מ״מ / 120px · לוגו ראשי: 28 מ״מ / 140px. מתחת לזה — השתמשו בסמל בלבד.</p>
+   <p class="small">מונוגרמה: 7 מ״מ / 20px · חותם: 18 מ״מ / 64px · לוגו אופקי: 35 מ״מ / 140px · לוגו ראשי: 30 מ״מ / 150px.</p>
   </div>
   <div style="display:grid;grid-template-rows:1.25fr 1fr;gap:30px">
-   <div class="c" style="background:#fff">{construction.replace('class="constr"','style="width:460px"')}</div>
+   <div class="c" style="background:#fff">{construction.replace('class="constr"','style="width:360px"')}</div>
    <div class="c" style="background:#fff;position:relative">
      <div style="position:relative;padding:44px;outline:1px dashed {CAMEL}"><div style="width:380px">{hor_navy}</div>
        <span style="position:absolute;top:8px;right:50%;font-family:Jost;font-size:13px;color:{CAMEL}">X</span>
@@ -130,7 +140,7 @@ svg{{display:block}}
 
 <!-- 5 COLOR -->
 <section class="pg" style="display:grid;grid-template-rows:auto 1fr;gap:40px">
- <div><div class="eyebrow">04 — Colour</div><h1 style="margin:0">צבעי האופק.</h1></div>
+ <div><div class="eyebrow">05 — Colour</div><h1 style="margin:0">צבעי האופק.</h1></div>
  <div style="display:grid;grid-template-columns:2.2fr 1.6fr 1fr 1fr 1fr;gap:0">
   {sw("Dusk Navy","#1E2C4A","30 44 74","צבע ראשי — לוגו, טקסט, רקעים",True,"<br>Pantone ≈ 533 C")}
   {sw("Bone","#EAE0CE","234 224 206","רקע ראשי, לוגו על כהה")}
@@ -143,11 +153,11 @@ svg{{display:block}}
 
 <!-- 6 TYPOGRAPHY -->
 <section class="pg">
- <div class="eyebrow">05 — Typography</div>
+ <div class="eyebrow">06 — Typography</div>
  <div style="display:grid;grid-template-columns:1.3fr 1fr 1fr;gap:70px;margin-top:20px">
-  <div><div style="font-family:'Cormorant Garamond';font-size:150px;line-height:1;direction:ltr;text-align:right;font-weight:500">Aa<i style="color:{CAMEL}">&amp;</i></div>
-   <h2 style="margin-top:20px">Cormorant Garamond</h2><p class="small">הלוגו וכותרות לטיניות. Medium, ריווח 0.22em באותיות גדולות. האמפרסנד תמיד באיטליק.</p>
-   <div style="font-family:'Cormorant Garamond';font-size:30px;letter-spacing:.22em;direction:ltr;text-align:right;margin-top:22px">RESORT · LINEN</div></div>
+  <div><div style="font-family:'Playfair Display';font-size:150px;line-height:1;direction:ltr;text-align:right;font-weight:500">Aa<i style="color:{CAMEL}">&amp;</i></div>
+   <h2 style="margin-top:20px">Playfair Display</h2><p class="small">Didone של הלוגו וכותרות לטיניות. Medium, ריווח 0.16em באותיות גדולות. האמפרסנד באיטליק.</p>
+   <div style="font-family:'Playfair Display';font-size:30px;letter-spacing:.16em;direction:ltr;text-align:right;margin-top:22px">RESORT · LINEN</div></div>
   <div><div style="font-family:'Frank Ruhl Libre';font-size:150px;line-height:1;font-weight:500">אב</div>
    <h2 style="margin-top:20px">Frank Ruhl Libre</h2><p class="small">כותרות עריכה בעברית. Medium, ריווח שורות הדוק.</p>
    <div style="font-family:'Frank Ruhl Libre';font-size:30px;margin-top:22px">נושם. קליל. מחויט.</div></div>
@@ -163,12 +173,12 @@ svg{{display:block}}
 
 <!-- 7 GARMENTS (real product photos) -->
 <section class="pg" style="padding:0;display:grid;grid-template-columns:1fr 1fr 1.1fr">
-  <div class="photo"><img src="{IMG}products/m-shirt-01-navy.webp">{emb(BONE).replace('class="emb"','class="emb" style="width:6.2%;left:63.2%;top:28.6%"')}</div>
-  <div class="photo"><img src="{IMG}products/m-shirt-01-white.webp">{emb(NAVY).replace('class="emb"','class="emb" style="width:6.2%;left:63.2%;top:28.6%"')}</div>
+  <div class="photo"><img src="{IMG}products/m-shirt-01-navy.webp">{emb(BONE).replace('class="emb"','class="emb" style="width:8%;left:62.6%;top:27.6%"')}</div>
+  <div class="photo"><img src="{IMG}products/m-shirt-01-white.webp">{emb(NAVY).replace('class="emb"','class="emb" style="width:8%;left:62.6%;top:27.6%"')}</div>
   <div style="padding:90px 80px;display:flex;flex-direction:column;justify-content:center">
-   <div class="eyebrow">06 — On the Garment</div><h1>רקמה שקטה.</h1>
-   <p>הסמל לבדו, רקום בטון-על-טון קרוב, בגובה 14–18 מ״מ על הכיס או מעל הלב. בלי שם, בלי צעקה — מי שיודע, מזהה.</p>
-   <p class="small" style="margin-top:20px">חוט Bone על Navy · חוט Navy על לבן ובז׳ · חוט Camel על Sage וחום. רקמה צפופה (satin stitch) — הצורות פשוטות מספיק לרקמה גם ב-10 מ״מ.</p>
+   <div class="eyebrow">07 — On the Garment</div><h1>רקמה שקטה.</h1>
+   <p>המונוגרמה לבדה, רקומה בטון-על-טון קרוב, בגובה 16–20 מ״מ על הכיס או מעל הלב. בלי שם, בלי צעקה — מי שיודע, מזהה.</p>
+   <p class="small" style="margin-top:20px">חוט Bone על Navy · חוט Navy על לבן ובז׳ · חוט Camel על Sage וחום. רקמה צפופה (satin stitch) — מתחת ל-12 מ״מ — לרקום את המונוגרמה בלי הטבעת.</p>
   </div>
 </section>
 
@@ -180,7 +190,7 @@ svg{{display:block}}
     <div style="position:relative;width:210px;height:340px;background:{NAVY};border-radius:4px;box-shadow:0 24px 40px -18px rgba(0,0,0,.5);display:grid;place-items:center;transform:rotate(-4deg)">
       <div style="position:absolute;top:22px;width:16px;height:16px;border-radius:50%;background:{PAPER};box-shadow:inset 0 1px 2px rgba(0,0,0,.4)"></div>
       <div style="position:absolute;top:-70px;left:50%;width:1.5px;height:100px;background:{CAMEL}"></div>
-      <div style="width:150px;margin-top:30px">{st_bone}</div>
+      <div style="width:150px;margin-top:10px">{st_bone}</div>
       <div style="position:absolute;bottom:26px;font-family:Jost;font-size:9px;letter-spacing:.3em;color:{TAUPE};direction:ltr">70% LYOCELL · 30% LINEN</div>
     </div>
     <div style="width:300px;height:78px;background:{BONE};display:grid;place-items:center;position:relative;box-shadow:0 10px 20px -10px rgba(0,0,0,.35);background-image:repeating-linear-gradient(90deg,rgba(0,0,0,.035) 0 1px,transparent 1px 3px)">
@@ -192,9 +202,9 @@ svg{{display:block}}
 
 <!-- 9 BUSINESS CARDS -->
 <section class="pg" style="background:#DCD2BF">
-  <div class="eyebrow">07 — Stationery</div><h1>כרטיס ביקור.</h1>
-  <p class="small">85×55 מ״מ · נייר כותנה 600 גר׳ · הסמל בהטבעה עיוורת או בהדפסת חום-זהב (foil) ב-Camel.</p>
-  <div class="card navy" style="left:180px;top:330px;transform:rotate(-6deg);display:grid;place-items:center">{sym(BONE,style="width:120px")}</div>
+  <div class="eyebrow">08 — Stationery</div><h1>כרטיס ביקור.</h1>
+  <p class="small">85×55 מ״מ · נייר כותנה 600 גר׳ · החותם בהטבעה עיוורת או בהדפסת חום-זהב (foil) ב-Camel.</p>
+  <div class="card navy" style="left:180px;top:330px;transform:rotate(-6deg);display:grid;place-items:center">{sealsvg(BONE,"width:150px")}</div>
   <div class="card" style="left:560px;top:460px;transform:rotate(3deg);background:{PAPER};padding:42px 46px;display:flex;flex-direction:column;justify-content:space-between">
     <div style="width:250px;direction:ltr">{hor_navy}</div>
     <div style="display:flex;justify-content:space-between;align-items:flex-end">
@@ -202,7 +212,7 @@ svg{{display:block}}
       <div style="font-family:Jost;font-size:12px;letter-spacing:.12em;line-height:1.9;direction:ltr;text-align:left;color:{NAVY}">SOLELUNA.CO.IL<br>@SOLE.LUNA<br>+972 50 000 0000</div>
     </div>
   </div>
-  <div class="card" style="left:1030px;top:250px;transform:rotate(-2deg);background:{BONE};display:grid;place-items:center"><div style="width:300px">{wm_navy}</div></div>
+  <div class="card" style="left:1030px;top:250px;transform:rotate(-2deg);background:{BONE};display:grid;place-items:center">{badgesvg(NAVY,"width:190px")}</div>
   <div class="folio"><span>09</span><span>sole &amp; luna</span><span>Stationery</span></div>
 </section>
 
@@ -232,7 +242,7 @@ svg{{display:block}}
 
 <!-- 11 DON'TS -->
 <section class="pg">
- <div class="eyebrow">08 — Misuse</div><h1>מה לא עושים.</h1>
+ <div class="eyebrow">09 — Misuse</div><h1>מה לא עושים.</h1>
  <div style="display:grid;grid-template-columns:repeat(5,1fr);gap:26px;margin-top:40px">
   <div class="dont"><div class="box"><div style="width:220px;transform:scaleX(1.35)">{hor_navy}</div></div><p class="small">לא למתוח או לעוות</p></div>
   <div class="dont"><div class="box"><div style="width:220px;filter:hue-rotate(140deg) saturate(3)">{hor_navy}</div></div><p class="small">לא לשנות צבעים</p></div>
@@ -244,6 +254,6 @@ svg{{display:block}}
  <div class="folio"><span>11</span><span>sole &amp; luna</span><span>Misuse</span></div>
 </section>
 
-<section class="pg navy c"><div>{sym(BONE,style="width:110px;margin:0 auto 40px")}<div style="font-family:Jost;letter-spacing:.45em;font-size:14px;color:{TAUPE};text-align:center;direction:ltr">NATURALLY COMFORTABLE</div></div></section>
+<section class="pg navy c"><div>{sealsvg(BONE,"width:150px;margin:0 auto 40px")}<div style="font-family:Jost;letter-spacing:.45em;font-size:14px;color:{TAUPE};text-align:center;direction:ltr">NATURALLY COMFORTABLE</div></div></section>
 </body></html>'''
 open('/home/user/soleluna/brand/brand-book.html','w').write(html)
