@@ -1,7 +1,7 @@
 import json, html, datetime
 S = json.load(open('specs.json'))
 SIZES = S['SIZES']
-DATE = '2026-12-15'
+DATE = '2026-12-16'
 e = html.escape
 
 def fmt(v):
@@ -24,7 +24,7 @@ def pom_table(spec, graded):
 def header(title, zh, style, page, sub=''):
     return f'''<header><div class="brand">sole<span>&amp;</span>luna</div>
 <div class="ttl"><h1>{e(title)} <span class="zh">{e(zh)}</span></h1><div class="sub">{e(sub)}</div></div>
-<div class="meta"><div>Style 款号 <b>{style}</b></div><div>Season 季节 <b>SS27</b> · v1.0 · {DATE}</div><div>Page 页 {page}</div></div></header>'''
+<div class="meta"><div>Style 款号 <b>{style}</b></div><div>Version 版本 <b>v1.1</b> · {DATE}</div><div>Page 页 {page}</div></div></header>'''
 
 def views(g, labels):
     figs = ''.join(f'<figure><img src="img/{g}_{v}.jpg"><figcaption>{a}<br><span class="zh">{b}</span></figcaption></figure>' for v, a, b in labels)
@@ -52,8 +52,9 @@ pages.append(f'''<section class="page cover">
 <tr><td>Size range 尺码</td><td>XS · S · M · L · XL &nbsp;(sample size 样衣码: shirt <b>M</b>, trousers <b>L</b>)</td></tr>
 <tr><td>Units 单位</td><td>cm, finished garment measurements 成衣尺寸 (cm)</td></tr>
 <tr><td>Request 要求</td><td>1 proto sample per style in sample size → fit approval → size set (XS–XL) → PP sample → bulk<br><span class="zh">每款先做1件样衣（样衣码）→ 确认版型 → 齐码样 (XS–XL) → 产前样 → 大货</span></td></tr>
-<tr><td>3D files 3D文件</td><td>GLB per size (shirt_XS…XL.glb, trousers_XS…XL.glb) + OBJ of sample size. Reference shape only — patterns must be drafted from the spec tables. <span class="zh">3D模型仅供外观参考，纸样请按尺寸表制作。</span></td></tr>
-<tr><td>Status 状态</td><td>v1.0 for quotation &amp; proto sample. Items marked <span class="tbc">TBC 待确认</span> are proposals — factory please confirm or comment. <span class="zh">标注“待确认”的项目为建议值，请工厂确认或提出意见。</span></td></tr>
+<tr><td>3D files 3D文件</td><td>GLB per size (SL-W-SH01_shirt_XS…XL.glb, SL-W-PT01_trousers_XS…XL.glb) + OBJ of sample size (OBJ_sample_sizes.zip). Reference shape only — patterns must be drafted from the spec tables. <span class="zh">3D模型仅供外观参考，纸样请按尺寸表制作。</span></td></tr>
+<tr><td>Contact 联系人</td><td>sole&amp;luna — name / phone / e-mail: ______________________________ &nbsp; Factory 工厂: ______________________________</td></tr>
+<tr><td>Status 状态</td><td>v1.1 for quotation &amp; proto sample. Items marked <span class="tbc">TBC 待确认</span> are proposals — factory please confirm or comment. <span class="zh">标注“待确认”的项目为建议值，请工厂确认或提出意见。</span></td></tr>
 </table></section>''')
 
 # ---------------- SHIRT
@@ -62,11 +63,11 @@ pages.append(f'''<section class="page">{header("Shirt — 3D views", "衬衫 —
 {views('shirt', VIEWS)}
 <div class="cols2"><div><h3>Design details 款式细节</h3>{li([
  ("Pointed shirt collar on separate collar stand, 1 button on stand", "尖领，独立领座，领座1粒扣"),
- ("Front placket 3 cm, 6 buttons (vertical buttonholes)", "前门襟宽3cm，6粒扣（竖扣眼）"),
+ ("Front placket 3 cm, 6 buttons (vertical buttonholes). Women's closure: buttonholes on wearer's right, buttons on wearer's left", "前门襟宽3cm，6粒扣（竖扣眼）。女装门襟：扣眼在右片，纽扣在左片"),
  ("Armhole princess seams front (corset look), topstitched 0.1 cm", "前片袖窿公主线（收腰效果），压0.1cm明线"),
  ("Back: yoke + 2 vertical fish-eye darts", "后片：育克 + 2个枣核省"),
  ("Long set-in sleeve, 2 pleats into cuff, sleeve placket, 1-button cuff 6 cm", "装袖长袖，袖口2个褶，袖衩，6cm袖头1粒扣"),
- ("Fitted body, length to high hip; straight hem, double-turned 0.6 cm", "修身款，衣长至上臀，平下摆，0.6cm卷边")])}</div>
+ ("Fitted body, length to high hip; straight hem, 2 cm hem allowance, double-turned 1 cm", "修身款，衣长至上臀，平下摆，折边2cm（双折1cm）")])}</div>
 <div><h3>Original sketch 原始草图</h3><img class="sk" src="img/sk-1.jpg"></div></div></section>''')
 
 pages.append(f'''<section class="page">{header("Shirt — Measurement spec & grading", "衬衫 — 尺寸表及放码", sp['style'], 3, "Finished garment, cm · ★ = sample size")}
@@ -96,7 +97,7 @@ pages.append(f'''<section class="page">{header("Shirt — Construction & BOM", "
  ("Collar & cuffs: edge topstitch 0.6 cm; collar points sharp and symmetrical", "领子、袖头压0.6cm明线；领尖对称尖挺"),
  ("Buttonholes 1.5 cm: placket vertical, collar stand & cuff horizontal", "扣眼1.5cm：门襟竖眼，领座与袖头横眼"),
  ("Sleeve placket: continuous bound placket 10 cm (TBC)", "袖衩：包边袖衩10cm（待确认）"),
- ("Hem: double-turned 0.6 cm narrow hem", "下摆：0.6cm 双折卷边"),
+ ("Hem: 2 cm allowance, double-turned 1 cm, edge-stitched", "下摆：折边2cm，双折1cm，压边线"),
  ("Final press, no shine, no fusing bubbles; 1 spare button sewn on care label", "成品整烫，无极光、无起泡；备用扣1粒缝于洗水唛")])}</div>
 <div><h3>Bill of materials 物料清单</h3>{bom([
  ("Shell fabric", "面料", "Lyocell (Tencel™) or lyocell-linen poplin, 110–130 g/m², pre-shrunk ≤3%", "Off-white (Pantone TBC)", "≈1.4 m @ 145 cm", True),
@@ -122,7 +123,7 @@ pages.append(f'''<section class="page">{header("Trousers — 3D views", "西裤 
 <div><h3>Original sketch 原始草图</h3><img class="sk" src="img/sk-3.jpg"></div></div></section>''')
 
 pages.append(f'''<section class="page">{header("Trousers — Measurement spec & grading", "西裤 — 尺寸表及放码", pp['style'], 7, "Finished garment, cm · ★ = sample size")}
-<div class="cols-spec"><div class="measimg"><img src="img/pants_measure.jpg"><p class="note">Measure flat, closed; circumferences = 2 × flat width. <span class="zh">平铺扣好测量，围度 = 平铺宽 × 2。</span></p></div>
+<div class="cols-spec"><div class="measimg two"><img src="img/pants_measure.jpg"><img src="img/pants_measure_side.jpg"><p class="note">Measure flat, closed; circumferences = 2 × flat width. <span class="zh">平铺扣好测量，围度 = 平铺宽 × 2。</span></p></div>
 <div>{pom_table(pp, gp)}
 <p class="note"><b>Inseam</b> kept at 85 cm for all sizes (one leg length). <b>Waist 94</b> was given on the L/XL sample; please check the XS waist (82) on the fit model before the size set. <span class="zh">内长全码统一85cm。腰围94为L码样衣尺寸，齐码前请在试穿模特上核对XS腰围(82)。</span></p></div></div></section>''')
 
@@ -171,6 +172,7 @@ pages.append(f'''<section class="page">{header("Open items, quality & packing", 
 <li>Trousers: hip 108 proposed; front pockets yes/no; back welt pockets yes/no. <span class="zh">西裤臀围108为建议值；是否有前袋、后嵌线袋。</span></li>
 <li>Labels, hang tags, packaging artwork — supplied by sole&amp;luna. <span class="zh">商标、吊牌、包装设计由品牌提供。</span></li>
 <li>Order quantity per size, target FOB price, delivery date — to follow. <span class="zh">各码数量、目标价格、交期另行通知。</span></li>
+<li>Sample sizes: shirt measured on S/M sample → set as M; trousers on L/XL sample → set as L. Trousers waist 94 gives XS waist 82 — check on fit model. <span class="zh">样衣码：衬衫按M，西裤按L；西裤腰围94推出XS为82，请在试穿模特上核对。</span></li>
 </ol></div>
 <div><h3>Quality 质量要求</h3>{li([
  ("Measurements within tolerance shown in spec tables", "尺寸在尺寸表公差范围内"),
@@ -181,7 +183,9 @@ pages.append(f'''<section class="page">{header("Open items, quality & packing", 
  ("1 pc per polybag, folded with tissue; shirt buttoned on board (TBC)", "每件独立胶袋，拷贝纸折叠；衬衫扣好衬板（待确认）"),
  ("Cartons by size ratio, carton marks: style, colour, size breakdown, qty, gross/net weight", "按尺码配比装箱，箱唛：款号、颜色、尺码、数量、毛净重")])}
 <h3>Sample submission 样衣提交</h3>{li([
- ("Proto sample + measurement report + photos (front/back/side on mannequin)", "样衣 + 尺寸报告 + 人台正/背/侧照片")])}</div></div></section>''')
+ ("Proto sample + measurement report + photos (front/back/side on mannequin)", "样衣 + 尺寸报告 + 人台正/背/侧照片")])}
+<table class="sign"><tr><th>Approval 确认</th><th>Name 姓名</th><th>Signature 签名</th><th>Date 日期</th></tr>
+<tr><td>sole&amp;luna</td><td></td><td></td><td></td></tr><tr><td>Factory 工厂</td><td></td><td></td><td></td></tr></table></div></div></section>''')
 
 for i,(t,zh) in enumerate([('Shirt sketch — open','衬衫草图'),('Shirt sketch — pattern pieces','衬衫裁片草图'),('Trousers sketch — open','西裤草图'),('Trousers sketch — pattern pieces','西裤裁片草图')]):
     pages.append(f'<section class="page">{header("Appendix — original sketch (Hebrew)", "附录 — 原始草图（希伯来语）", "SH01 / PT01", 11+i, t+" · "+zh+" · letters A–H match the POM codes in the spec tables 字母与尺寸表POM代码对应")}<img class="appx" src="img/sk-{i+1}.jpg"></section>')

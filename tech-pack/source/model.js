@@ -374,7 +374,7 @@ export function buildPants(m, opts = {}) {
 // ---------------------------------------------------------------- measurement overlays
 export function dimLine(p0, p1, label, color = 0x1f4fd1) {
   const g = new THREE.Group();
-  const mat = new THREE.MeshBasicMaterial({ color, depthTest: false, transparent: true });
+  const mat = new THREE.MeshBasicMaterial({ color, depthTest: false, transparent: true, toneMapped: false });
   const a = new THREE.Vector3(...p0), b = new THREE.Vector3(...p1);
   const dashes = Math.max(2, Math.round(a.distanceTo(b) / 1.6));
   for (let i = 0; i < dashes; i += 2) {
@@ -388,7 +388,7 @@ export function dimLine(p0, p1, label, color = 0x1f4fd1) {
     const c = document.createElement('canvas'); c.width = c.height = 128; const x = c.getContext('2d');
     x.fillStyle = '#1f4fd1'; x.beginPath(); x.arc(64, 64, 60, 0, TAU); x.fill();
     x.fillStyle = '#fff'; x.font = 'bold 72px Arial'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(label, 64, 68);
-    const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(c), depthTest: false }));
+    const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: Object.assign(new THREE.CanvasTexture(c), { colorSpace: THREE.SRGBColorSpace }), depthTest: false, toneMapped: false }));
     sp.scale.set(3.6, 3.6, 1); sp.position.copy(a.clone().lerp(b, 0.5)); sp.renderOrder = 11; g.add(sp);
   }
   return g;

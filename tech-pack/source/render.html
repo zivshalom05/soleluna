@@ -5,7 +5,7 @@
 import * as THREE from 'three';
 import { GLTFExporter } from 'three/addons/exporters/GLTFExporter.js';
 import { OBJExporter } from 'three/addons/exporters/OBJExporter.js';
-import { buildShirt, buildPants, dimLine } from '/model.js';
+import { buildShirt, buildPants, dimLine, axes } from '/model.js';
 import { SHIRT, PANTS, SIZES, graded } from '/specs.js';
 
 const W = 1200, H = 1500;
@@ -49,6 +49,16 @@ function shirtDims(m) {
   g.add(dimLine([-m.C / 4 - 4, 0, z], [m.C / 4 + 4, 0, z], 'C'));
   g.add(dimLine([m.A / 4 + 6, 0, z], [m.A / 4 + 6, D, z], 'D'));
   g.add(dimLine([-m.I / 2, shY + 1, z], [m.I / 2, shY + 1, z], 'I'));
+  // sleeve dims on wearer's right sleeve (image left), same geometry as model.js
+  const al = 22 * Math.PI / 180, d = [-Math.sin(al), -Math.cos(al)], nu = [-Math.cos(al), Math.sin(al)];
+  const [aB] = axes(m.G, 0.85), [aCf] = axes(m.H + 0.6, 0.8), L = 9 + m.F;
+  const st = [-(m.I / 2 - 0.6) - nu[0] * aB * 1.12, shY - nu[1] * aB * 1.12];
+  const c = (t) => [st[0] + d[0] * t, st[1] + d[1] * t];
+  const P = (p, k) => [p[0] + nu[0] * k, p[1] + nu[1] * k, z];
+  g.add(dimLine([-m.I / 2 + nu[0] * 1.5, shY + nu[1] * 1.5, z], P(c(L), aCf + 1.5), 'E'));
+  g.add(dimLine(P(c(13), -aB - 1.2), P(c(L), -aCf - 1.2), 'F'));
+  g.add(dimLine(P(c(16), aB * 0.95), P(c(16), -aB * 0.95), 'G'));
+  g.add(dimLine(P(c(L - m.L / 2), aCf), P(c(L - m.L / 2), -aCf), 'H'));
   return g;
 }
 function pantsDims(m) {
@@ -73,6 +83,9 @@ window.run = async (what) => {
     const obj = build(m);
     for (const v of views) out[`${key}_${v}`] = shot(obj, v);
     out[`${key}_measure`] = shot(obj, 'front', dims(m));
+    if (key === 'pants') { const g = new THREE.Group(), x = 30, top = m.E, yc = m.D;
+      g.add(dimLine([x, top - 1, -17], [x, yc, -3], 'C')); g.add(dimLine([x, top - 3, 14], [x, yc, 3], 'B'));
+      out['pants_measure_side'] = shot(obj, 'left', g); }
     if (what !== 'quick') {
       for (const s of SIZES) out[`${key}_${s}.glb`] = await glb(build(graded(spec, s)));
       out[`${key}_${spec.base}.obj`] = btoa(unescape(encodeURIComponent(new OBJExporter().parse(obj))));

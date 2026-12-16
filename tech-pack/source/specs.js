@@ -41,7 +41,7 @@ export const PANTS = {
     ['J', 'Waistband height', '腰头高', 'גובה חגורה', 4, 0, 0.2, false],
     ['K', 'Hem allowance (turn-up inside)', '脚口折边', 'מכפלת', 4, 0, 0.2, false],
     ['L', 'Zip opening length', '门襟拉链长', 'אורך רוכסן', 18, 0, 0.5, true],
-    ['M', 'Belt loop (finished) length × width', '裤袢 长×宽', 'לולאת חגורה', '5 × 1', 0, 0.2, true],
+    ['M', 'Belt loop strip length × finished width', '裤袢 长×宽（成品宽）', 'לולאת חגורה', '8 × 1', 0, 0.2, false],
     ['N', 'Back welt pocket opening', '后袋嵌线袋口', 'פתח כיס פס אחורי', 13, 0, 0.3, true],
   ],
 };
