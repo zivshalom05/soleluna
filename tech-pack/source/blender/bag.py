@@ -2,7 +2,7 @@ import sys, os, json, math; sys.path.insert(0, os.path.dirname(os.path.abspath(_
 from blg import *
 from mathutils import noise
 HERE = os.path.dirname(os.path.abspath(__file__)); OUT = HERE + '/bag/out'; LOGO = sys.argv[-1]
-W, HF, G = 42.0, 45.0, 10.0; HS = HF - G / 2; HEM = 3.0; SW = 2.5; SX = 7.0; ARC = 25.5; PER = 2 * W
+W, HF, G = 42.0, 48.0, 10.0; HS = HF - G / 2; HEM = 3.0; SW = 2.5; SX = 7.0; ARC = 25.5; PER = 2 * W
 XR = 'xray' in sys.argv; TOPB = 0.5 if XR else 1.7
 N = 336; DY = 0.5; COL = (0.80, 0.73, 0.60); TH = (0.55, 0.47, 0.36)
 sm = lambda t: (lambda u: u * u * (3 - 2 * u))(max(0.0, min(1.0, t)))
@@ -174,7 +174,7 @@ if __name__ == '__main__':
         if 'xray' in xv: shot(f'{OUT}/bag_xray.png', rig, cam, objs + g, 'q_front', 1300, 1500)
         if 'xray_front' in xv:
             n = 'bag_xray_front'; shot(f'{OUT}/{n}.png', rig, cam, objs + g, 'front', 1200, 1500); xm['x'] = dict(shirt=list(project(n, B((0, 30, 2.1)))), trousers=list(project(n, B((0, 9, -2.0)))))
-        if 'xray_top' in xv: shot(f'{OUT}/bag_xray_top.png', rig, cam, objs + g, 'top_in', 1400, 1100, center=B((0, 40, 0)), span=0.8)
+        if 'xray_top' in xv: shot(f'{OUT}/bag_xray_top.png', rig, cam, objs + g, 'top_in', 1400, 1100, center=B((0, HS, 0)), span=0.8)
         json.dump(xm, open(mp, 'w')); sys.exit()
     views = os.environ.get('VIEWS', 'front,back,left,q_front,q_back,top_in,bottom,detail').split(',')
     for v in [v for v in views if v]:
@@ -183,8 +183,8 @@ if __name__ == '__main__':
         elif v == 'detail_in': shot(f'{OUT}/{n}.png', rig, cam, objs, v, 1500, 1100, center=B((0, HS - 2.0, 0)), span=0.3)
         elif v == 'bottom':
             l = bpy.data.lights.new('under', 'AREA'); l.size = 2.0; l.energy = 16; lo = bpy.data.objects.new('under', l); bpy.context.scene.collection.objects.link(lo); lo.location = (0.35, -0.6, -1.3); lo.rotation_euler = (Vector((0, 0, 0.1)) - Vector(lo.location)).to_track_quat('-Z', 'Y').to_euler()
-            shot(f'{OUT}/{n}.png', rig, cam, objs, v, 1400, 1100, center=B((0, 17, 0)), span=0.62); bpy.data.objects.remove(lo)
-        elif v == 'top_in': shot(f'{OUT}/{n}.png', rig, cam, objs, v, 1400, 1100, center=B((0, 44, 0)), span=0.72)
+            shot(f'{OUT}/{n}.png', rig, cam, objs, v, 1400, 1100, center=B((0, 18, 0)), span=0.65); bpy.data.objects.remove(lo)
+        elif v == 'top_in': shot(f'{OUT}/{n}.png', rig, cam, objs, v, 1400, 1100, center=B((0, HS + 4, 0)), span=0.74)
         elif v in ('zz',): shot(f'{OUT}/{n}.png', rig, cam, objs, v, 1400, 1100, center=B((0, 20, 0)) if v == 'bottom' else B((0, 42, 0)), span=0.75 if v == 'bottom' else 0.8)
         else: shot(f'{OUT}/{n}.png', rig, cam, objs, v, 1200, 1500)
     a20 = AX[20.0][0]; aT = AX[HS][0]; a0 = AX[0.0][0]; zf = lambda x, y: surf(x, y, True)[2]; pj = lambda n, p: list(project(n, B(p)))

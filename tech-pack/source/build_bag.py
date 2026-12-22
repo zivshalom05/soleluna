@@ -1,5 +1,5 @@
 import html
-DATE, VER, STYLE = '2026-12-22', 'v1.0', 'SL-PK-TB01'
+DATE, VER, STYLE = '2026-12-22', 'v1.1', 'SL-PK-TB01'
 e = html.escape; pages = []
 def page(title, zh, sub, body, cls=''):
     n = len(pages) + 1
@@ -16,7 +16,7 @@ views = '<div class="views">' + ''.join(f'<figure><img src="img/bag_{v}.jpg"><fi
 page("Fabric tote bag (garment packaging) — 3D views", "布袋（服装包装袋）— 3D 视图", "Reusable bag that every customer order is packed in · made from the SAME fabric as the garments · 每个订单的包装袋，使用与服装相同的面料",
 f'''{views}<div class="cols2"><div><h3>Design details 款式细节</h3>{li([
  ("SAME FABRIC AS THE GARMENTS — same linen / linen-lyocell quality, cut from the same rolls (cutting-room remnants may be used). Not canvas, not non-woven", "与服装相同的面料 — 同品质亚麻/亚麻天丝，可用同批面料及裁床余料。不是帆布，不是无纺布"),
- ("Flat tote with boxed bottom: 42 cm wide × 45 cm high (flat), 10 cm bottom gusset — stands 32 × 10 cm at the base, 40 cm high", "方底托特袋：平铺宽42 × 高45cm，底宽10cm — 撑开后底32×10cm，高40cm"),
+ ("Flat tote with boxed bottom: 42 cm wide × 48 cm high (flat), 10 cm bottom gusset — stands 32 × 10 cm at the base, 43 cm high", "方底托特袋：平铺宽42 × 高48cm，底宽10cm — 撑开后底32×10cm，高43cm"),
  ("ONE body piece folded at the bottom — no bottom seam. Two side seams only, FRENCH SEAMS (no overlock visible inside)", "袋身一片，底部对折无缝；仅两条侧缝，来去缝（内部不见包缝）"),
  ("Two self-fabric handles 2.5 cm wide, 4-ply, shoulder length (56 cm visible). Ends caught under the top hem, handle folded up over the hem and box-X stitched", "两条本布提手，宽2.5cm，四层，可肩背（可见长56cm）；端头压在袋口折边下，提手向上翻折后车方框交叉线"),
  ("Top edge: 3 cm double-fold hem, 2 rows of topstitching. Open top, no closure, no lining", "袋口：3cm双折边，压两道线；敞口，无扣，无里布"),
@@ -27,7 +27,7 @@ f'''{views}<div class="cols2"><div><h3>Design details 款式细节</h3>{li([
 # ---------------- page 2: measurements + capacity ----------------
 POM = [
  ('A', "Width, flat (side seam to side seam)", "袋宽（平铺，侧缝至侧缝）", "רוחב (שטוח)", '42', '±1'),
- ('B', "Height, flat (top edge to bottom fold) — standing height when boxed ≈ 40", "袋高（平铺，袋口至底折）— 撑开后高约40", "גובה (שטוח)", '45', '±1'),
+ ('B', "Height, flat (top edge to bottom fold) — standing height when boxed ≈ 43", "袋高（平铺，袋口至底折）— 撑开后高约43", "גובה (שטוח)", '48', '±1'),
  ('C', "Bottom gusset depth (boxed corners)", "底宽（方底角）", "עומק תחתית", '10', '±0.5'),
  ('H', "Base width when boxed (= A − C)", "撑开后底长（= A − C）", "רוחב הבסיס", '32', '±1'),
  ('K', "Handle length, visible (top edge to top edge, along the handle)", "提手可见长度（袋口至袋口，沿提手量）", "אורך ידית גלוי", '56', '±1'),
@@ -36,9 +36,9 @@ POM = [
  ('F', "Handle width, finished (4-ply)", "提手成品宽（四层）", "רוחב ידית", '2.5', '±0.2'),
  ('G', "Top hem depth (double fold)", "袋口折边宽（双折）", "מכפלת עליונה", '3', '±0.2'),
  ('P', "FRONT print width (full logo; height ≈ 12.5)", "正面印花宽（完整标志，高约12.5）", "רוחב הדפס קדמי", '22', '±0.5'),
- ('Q', "Top edge to top of FRONT print", "袋口至正面印花上沿", "מרחק מהשפה להדפס", '12.5', '±0.5'),
+ ('Q', "Top edge to top of FRONT print", "袋口至正面印花上沿", "מרחק מהשפה להדפס", '14', '±0.5'),
  ('R', "BACK print: SL monogram diameter", "背面印花：SL徽标直径", "קוטר מונוגרמה בגב", '7', '±0.3'),
- ('S', "Top edge to centre of BACK monogram (centred left–right)", "袋口至背面徽标中心（左右居中）", "מרחק מהשפה למרכז המונוגרמה", '31', '±0.5'),
+ ('S', "Top edge to centre of BACK monogram (centred left–right)", "袋口至背面徽标中心（左右居中）", "מרחק מהשפה למרכז המונוגרמה", '34', '±0.5'),
 ]
 rows = ''.join(f'<tr><td class="code">{c}</td><td class="pom"><b>{e(en)}</b><br><span class="zh">{e(zh)}</span> <span class="he" dir="rtl">{e(he)}</span></td><td class="num base">{v}</td><td class="num">{t}</td></tr>' for c, en, zh, he, v, t in POM)
 page("Tote bag — Measurements & capacity", "尺寸及容量", "Finished bag, cm, measured flat and empty · one size · 成品尺寸，平铺空袋测量，均码",
@@ -46,7 +46,7 @@ f'''<div class="m-top"><div><div class="mimg"><img src="img/bag_measure.jpg"><im
 <div><table class="spec compact"><thead><tr><th>Code</th><th>Point of measure 测量部位</th><th class="base">cm</th><th>Tol. 公差</th></tr></thead><tbody>{rows}</tbody></table></div></div>
 <h3>What must fit inside 需装入的物品</h3><div class="fitrow"><div class="fit">{fig('bag_xray', 'Front panel shown transparent', '前片透明显示')}{fig('bag_xray_front', 'Front: shirt in front, trousers behind', '正面：衬衫在前，长裤在后')}{fig('bag_xray_top', 'From above', '俯视')}</div>
 <div><p class="note big"><b>Typical order = 1 shirt + 1 trousers, folded.</b><br>Shirt ≈ 26 × 34 × 3 cm (light blue, in front)<br>Trousers ≈ 28 × 38 × 3.5 cm (navy, behind)<br><span class="zh">常规订单 = 1件衬衫 + 1条长裤（折叠）：衬衫约 26×34×3cm（浅蓝，在前），长裤约 28×38×3.5cm（藏青，在后）。</span></p>
-<p class="note">Both stand upright inside: ≈ 4 cm spare in width, the folded trousers end 1–2 cm below the top edge. The bag holds up to 3–4 folded garments (stack ≤ 10 cm deep). Folded sizes are estimates — check on the proto bag with real garments; if more headroom is wanted, raise height B to 48.{TBC} <span class="zh">两件可竖放：宽度余约4cm，长裤上沿距袋口1–2cm；最多可装3–4件折叠服装（总厚≤10cm）。折叠尺寸为估算，请用实物在样袋上确认；如需更多余量，袋高B可加至48cm。</span></p></div></div>''')
+<p class="note">Both stand upright inside: ≈ 4 cm spare in width, the folded trousers end ≈ 4 cm below the top edge. The bag holds up to 3–4 folded garments (stack ≤ 10 cm deep). Folded sizes are estimates — check on the proto bag with real garments.{TBC} <span class="zh">两件可竖放：宽度余约4cm，长裤上沿距袋口约4cm；最多可装3–4件折叠服装（总厚≤10cm）。折叠尺寸为估算，请用实物在样袋上确认。</span></p></div></div>''')
 
 # ---------------- SVG diagrams ----------------
 SV = 'font-family="DejaVu Sans, WenQuanYi Zen Hei, sans-serif"'
@@ -100,25 +100,25 @@ f'''<div class="det3">{fig('bag_detail_c', 'Outside: handle attachment and top h
 
 # ---------------- page 4: cutting, print, BOM ----------------
 def cut_svg():
-    k = 4.2; ox, oy = 40, 46; Wc, Lc = 45, 98
+    k = 4.0; ox, oy = 44, 46; Wc, Lc = 45, 104
     X = lambda c: ox + c * k; Y = lambda c: oy + c * k
     s = f'<svg viewBox="0 0 520 400" {SV}>' + T(260, 14, 'Cutting plan 裁剪图 — 1 bag = 1 body + 2 handles (cm, incl. seam allowance 含缝份)', 9.5, w='bold')
     s += f'<rect x="{X(0)}" y="{Y(0)}" width="{Lc*k}" height="{Wc*k}" fill="#efe6d2" stroke="{FAB}" stroke-width="2"/>'
     for c in (4, Lc - 4): s += f'<line x1="{X(c)}" y1="{Y(0)}" x2="{X(c)}" y2="{Y(Wc)}" stroke="{STC}" stroke-width="1" stroke-dasharray="4 3"/>'
     for c in (1, Lc - 1): s += f'<line x1="{X(c)}" y1="{Y(0)}" x2="{X(c)}" y2="{Y(Wc)}" stroke="{STC}" stroke-width=".6" stroke-dasharray="2 2"/>'
     for c in (1.5, Wc - 1.5): s += f'<line x1="{X(0)}" y1="{Y(c)}" x2="{X(Lc)}" y2="{Y(c)}" stroke="#8a90a0" stroke-width=".7" stroke-dasharray="3 3"/>'
-    s += f'<line x1="{X(49)}" y1="{Y(-2)}" x2="{X(49)}" y2="{Y(Wc+2)}" stroke="{BLUE}" stroke-width="1.3" stroke-dasharray="8 3 2 3"/>' + T(X(49), Y(Wc) + 20, 'BOTTOM FOLD 底折线 (no seam)', 8, fill=BLUE, w='bold')
+    s += f'<line x1="{X(52)}" y1="{Y(-2)}" x2="{X(52)}" y2="{Y(Wc+2)}" stroke="{BLUE}" stroke-width="1.3" stroke-dasharray="8 3 2 3"/>' + T(X(52), Y(Wc) + 20, 'BOTTOM FOLD 底折线 (no seam)', 8, fill=BLUE, w='bold')
     # prints: front half = left of fold (top edge at c=4), back half = right (top edge at c=94)
-    px0 = 4 + 12.5; s += f'<rect x="{X(px0)}" y="{Y(22.5-11)}" width="{12.5*k}" height="{22*k}" fill="none" stroke="#1e2b4a" stroke-width="1.4"/>' + f'<text x="{X(px0+6.25)}" y="{Y(22.5)}" font-size="7.5" text-anchor="middle" fill="#1e2b4a" font-weight="bold" transform="rotate(-90 {X(px0+6.25)} {Y(22.5)})">FRONT 22 × 12.5</text>'
-    bx = 94 - 31; s += f'<circle cx="{X(bx)}" cy="{Y(22.5)}" r="{3.5*k}" fill="none" stroke="#1e2b4a" stroke-width="1.4"/>' + T(X(bx), Y(22.5) + 3, 'SL', 8, fill='#1e2b4a', w='bold') + T(X(bx), Y(22.5) + 3.5 * k + 11, 'BACK Ø 7', 7.5, fill='#1e2b4a')
+    px0 = 4 + 14; s += f'<rect x="{X(px0)}" y="{Y(22.5-11)}" width="{12.5*k}" height="{22*k}" fill="none" stroke="#1e2b4a" stroke-width="1.4"/>' + f'<text x="{X(px0+6.25)}" y="{Y(22.5)}" font-size="7.5" text-anchor="middle" fill="#1e2b4a" font-weight="bold" transform="rotate(-90 {X(px0+6.25)} {Y(22.5)})">FRONT 22 × 12.5</text>'
+    bx = 100 - 34; s += f'<circle cx="{X(bx)}" cy="{Y(22.5)}" r="{3.5*k}" fill="none" stroke="#1e2b4a" stroke-width="1.4"/>' + T(X(bx), Y(22.5) + 3, 'SL', 8, fill='#1e2b4a', w='bold') + T(X(bx), Y(22.5) + 3.5 * k + 11, 'BACK Ø 7', 7.5, fill='#1e2b4a')
     s += T(X(px0) - 3, Y(22.5 + 11) + 11, '← TOP of logo 标志上方', 7.5, 'start', '#1e2b4a', 'bold') + T(X(bx) + 3.5 * k + 5, Y(22.5) + 3, 'TOP →', 7.5, 'start', '#1e2b4a', 'bold')
-    s += T(X(26.5), Y(3.6), 'FRONT half 前片', 8, fill='#6f5a3a', w='bold') + T(X(72), Y(3.6), 'BACK half 后片', 8, fill='#6f5a3a', w='bold')
+    s += T(X(28), Y(3.6), 'FRONT half 前片', 8, fill='#6f5a3a', w='bold') + T(X(76), Y(3.6), 'BACK half 后片', 8, fill='#6f5a3a', w='bold')
     s += f'<text x="{X(2.5)}" y="{Y(22.5)}" font-size="7" text-anchor="middle" fill="{STC}" transform="rotate(-90 {X(2.5)} {Y(22.5)})">top hem 1 + 3 袋口折边</text><text x="{X(Lc-2.2)}" y="{Y(22.5)}" font-size="7" text-anchor="middle" fill="{STC}" transform="rotate(-90 {X(Lc-2.2)} {Y(22.5)})">top hem 1 + 3 袋口折边</text>'
-    s += f'<line x1="{X(4)}" y1="{Y(22.5)}" x2="{X(px0)}" y2="{Y(22.5)}" stroke="{BLUE}" stroke-width=".9"/>' + T(X(10.2), Y(22.5) - 3, '12.5', 7.5, fill=BLUE, w='bold')
-    s += f'<line x1="{X(bx)}" y1="{Y(22.5)-3.5*k-6}" x2="{X(94)}" y2="{Y(22.5)-3.5*k-6}" stroke="{BLUE}" stroke-width=".9"/>' + T(X(79), Y(22.5) - 3.5 * k - 9, '31 to top edge', 7.5, fill=BLUE, w='bold')
-    s += f'<line x1="{X(0)}" y1="{Y(-3)}" x2="{X(Lc)}" y2="{Y(-3)}" stroke="{BLUE}" stroke-width="1"/>' + T(X(49), Y(-3) - 3, 'cut length 98 = 2 × (45 + 4)', 8.5, fill=BLUE, w='bold')
+    s += f'<line x1="{X(4)}" y1="{Y(22.5)}" x2="{X(px0)}" y2="{Y(22.5)}" stroke="{BLUE}" stroke-width=".9"/>' + T(X(11), Y(22.5) - 3, '14', 7.5, fill=BLUE, w='bold')
+    s += f'<line x1="{X(bx)}" y1="{Y(22.5)-3.5*k-6}" x2="{X(100)}" y2="{Y(22.5)-3.5*k-6}" stroke="{BLUE}" stroke-width=".9"/>' + T(X(83), Y(22.5) - 3.5 * k - 9, '34 to top edge', 7.5, fill=BLUE, w='bold')
+    s += f'<line x1="{X(0)}" y1="{Y(-3)}" x2="{X(Lc)}" y2="{Y(-3)}" stroke="{BLUE}" stroke-width="1"/>' + T(X(52), Y(-3) - 3, 'cut length 104 = 2 × (48 + 4)', 8.5, fill=BLUE, w='bold')
     s += f'<line x1="{X(-3)}" y1="{Y(0)}" x2="{X(-3)}" y2="{Y(Wc)}" stroke="{BLUE}" stroke-width="1"/><text x="{X(-3)-4}" y="{Y(22.5)}" font-size="8.5" text-anchor="middle" fill="{BLUE}" font-weight="bold" transform="rotate(-90 {X(-3)-4} {Y(22.5)})">cut width 45 = 42 + 2 × 1.5</text>'
-    s += T(X(49) + 4, Y(Wc) - 3, 'side seam allowance 1.5 (French seam) 侧缝缝份1.5', 6.8, 'start', '#5a6275')
+    s += T(X(52) + 4, Y(Wc) - 3, 'side seam allowance 1.5 (French seam) 侧缝缝份1.5', 6.8, 'start', '#5a6275')
     hy = Y(Wc) + 36
     for i in range(2):
         y = hy + i * (10 * k + 10); s += f'<rect x="{X(0)}" y="{y}" width="{68*k}" height="{10*k}" fill="#efe6d2" stroke="{FAB}" stroke-width="2"/>'
@@ -135,13 +135,13 @@ f'''<div class="cols-cut"><div><div class="dbox cut">{cut_svg()}</div>
 <div class="sw"><div><i style="background:#1e2b4a"></i>Navy 藏青 ≈ #1E2B4A</div><div><i style="background:#a98c66"></i>Camel 驼色 ≈ #A98C66</div><p>Pantone refs by brand{TBC}</p></div></div></div>
 <div><h3>Logo print 印花</h3>{li([
  ("Water-based screen print, soft hand, 2 colours: navy (monogram + SOLE LUNA) and camel (“&” + tagline)", "水性丝网印，手感柔软，2色：藏青（徽标及SOLE LUNA）、驼色（“&”及标语）"),
- ("FRONT: full logo 22 cm wide, centred left–right, top of artwork 12.5 cm below the top edge", "正面：完整标志宽22cm，左右居中，上沿距袋口12.5cm"),
- ("BACK: SL monogram in ring Ø 7 cm, centred, centre 31 cm below the top edge", "背面：SL圆环徽标直径7cm，居中，中心距袋口31cm"),
+ ("FRONT: full logo 22 cm wide, centred left–right, top of artwork 14 cm below the top edge", "正面：完整标志宽22cm，左右居中，上沿距袋口14cm"),
+ ("BACK: SL monogram in ring Ø 7 cm, centred, centre 34 cm below the top edge", "背面：SL圆环徽标直径7cm，居中，中心距袋口34cm"),
  ("TOP of each logo faces the TOP EDGE of the bag (see arrows on the cutting plan) — the two prints point in opposite directions on the flat panel", "两个标志的上方都朝向袋口（见裁剪图箭头）— 在平铺裁片上两个印花方向相反"),
  ("Use ONLY the vector artwork sent by the brand; images here show placement and size only", "只使用品牌提供的矢量文件；本页图片仅表示位置及大小"),
  ("Wash test: no cracking, no bleeding onto the natural fabric", "水洗测试：不开裂，不渗色")])}
 <h3>Materials 物料</h3>{bom([
- ("Main fabric", "主面料", "SAME quality as the garments (linen / linen-lyocell), pre-shrunk", "Natural / ecru", "≈ 0.45 m (140 cm wide)", True),
+ ("Main fabric", "主面料", "SAME quality as the garments (linen / linen-lyocell), pre-shrunk", "Natural / ecru", "≈ 0.48 m (140 cm wide)", True),
  ("Thread", "缝线", "Tex 40", "Tone-on-tone", "—", False),
  ("Print ink", "印花油墨", "Water-based, 2 colours", "Navy + camel", "—", True),
  ("Interlining / lining / labels", "衬/里布/标", "None", "—", "0", False)])}

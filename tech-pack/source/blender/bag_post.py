@@ -3,7 +3,7 @@ from PIL import Image, ImageDraw, ImageFont
 BG = (244, 245, 248); INK = (27, 34, 51); RED = (196, 30, 44); SRC = 'bag/out'; DST = sys.argv[1]; os.makedirs(DST, exist_ok=True)
 F = lambda n: ImageFont.truetype('/usr/share/fonts/truetype/wqy/wqy-zenhei.ttc', n)
 M = json.load(open(f'{SRC}/bag_meta.json')); X = json.load(open(f'{SRC}/xray_meta.json'))
-HS, SX, SW, ARC, HEM, G = 40.0, 7.0, 2.5, 25.5, 3.0, 10.0
+HS, SX, SW, ARC, HEM, G = 43.0, 7.0, 2.5, 25.5, 3.0, 10.0
 def load(n, crop=True, pad=40):
     i = Image.open(f'{SRC}/{n}.png').convert('RGBA'); s = Image.new('RGB', i.size, BG); s.paste(i, (0, 0), i); bb = i.getchannel('A').point(lambda a: 255 if a > 8 else 0).getbbox()
     box = (max(0, bb[0] - pad), max(0, bb[1] - pad), min(i.width, bb[2] + pad), min(i.height, bb[3] + pad)) if crop else (0, 0, i.width, i.height)
@@ -31,7 +31,7 @@ for v in ('front', 'back', 'left', 'q_front', 'q_back', 'top_in', 'xray', 'xray_
     im, box = load('bag_' + v); save(im, 'bag_' + v, box)
 # ---- measurement, front
 im, box = load('bag_front', False); d = ImageDraw.Draw(im); D = {c: (a, b) for c, a, b in M['dims']['bag_front']}; D0 = D
-aT = M['ax']['40.0'][0]; s = (D['A'][1][0] - D['A'][0][0]) / (2 * aT); cx = (D['A'][0][0] + D['A'][1][0]) / 2; y0 = D['B'][0][1]
+aT = M['ax'][str(HS)][0]; s = (D['A'][1][0] - D['A'][0][0]) / (2 * aT); cx = (D['A'][0][0] + D['A'][1][0]) / 2; y0 = D['B'][0][1]
 px = lambda x, y: (cx + x * s, y0 - y * s)
 for c in 'ABDEHPQ': dim(d, D[c][0], D[c][1])
 mid = lambda c: ((D[c][0][0] + D[c][1][0]) / 2, (D[c][0][1] + D[c][1][1]) / 2)
